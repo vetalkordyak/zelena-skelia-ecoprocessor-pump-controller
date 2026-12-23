@@ -1,0 +1,32 @@
+# ================================================================
+# CURRENT (variant M): ACS712-05B module (185 mV/A, 5 V supply)
+# OUT -> 10k -> GPIO1 -> 12k -> GND, so V_pin = V_out * 12/22.
+#   V_out = V_pin * 1.833;  I = V_out / 0.185  ->  multiply 1.833 / 0.185 = 9.91
+# ct_clamp removes the DC offset (≈2.5 V idle) itself and returns the AC RMS of
+# the samples, so no idle baseline (legacy g_adc_idle) is needed any more.
+# 200 ms = 10 whole mains periods at 50 Hz, so the phase-cut current averages
+# out regardless of where sampling starts.
+# ================================================================
+sensor:
+  - platform: adc
+    id: acs712_adc
+    pin: GPIO1
+    attenuation: 12db      # 0…~2.5 V on ESP32-C3; idle 1.36 V, ±0.2 V peak at 1.4 A RMS
+    update_interval: never # sampled by ct_clamp only
+
+  - platform: ct_clamp
+    sensor: acs712_adc
+    name: "Pump Current"
+    id: pump_current
+    sample_duration: 200ms
+    update_interval: 1s
+    unit_of_measurement: "A"
+    accuracy_decimals: 2
+    filters:
+      - multiply: 9.91     # 1.833 / 0.185, see header
+      # No averaging filter on purpose: the fault / pump-running logic reads
+      # this sensor and must see a fresh value every second, as in the legacy
+      # firmware. The 200 ms RMS window (10 periods) is the smoothing.
+    web_server:
+      sorting_group_id: group_status
+      sorting_weight: 30

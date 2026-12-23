@@ -1,0 +1,845 @@
+# ================================================================
+# CORE: pump logic shared by the ESP32-C3 variants M and F
+# (modes P1/P2/P3, pulsing, fault protection, auto-restart, web UI).
+# Ported unchanged from legacy/esp8266/pump_controller_uk.yaml (Ukrainian
+# web-UI hints); only the hardware moved out into packages:
+#   board_esp32c3.yaml   — MCU, logger, led_output, dimmer_output
+#   current_acs712.yaml  — pump_current (A), variant M
+#   current_bl0942.yaml  — pump_current (A) + power/energy, variant F
+# The core references only pump_current, dimmer_output and led_output.
+# One API change was needed for current ESPHome: the select member `state`
+# (removed) is read as current_option() instead; the logic is the same.
+# ================================================================
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+api:
+  encryption:
+    key: !secret api_encryption_key   # generate: python3 -c "import base64,os; print(base64.b64encode(os.urandom(32)).decode())"
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  networks:
+    - ssid: !secret wifi_ssid
+      password: !secret wifi_password
+    - ssid: !secret wifi_ssid_2
+      password: !secret wifi_password_2
+  ap:
+    ssid: "PumpCtrl Fallback"
+    password: !secret ap_password
+
+captive_portal:
+
+# ================================================================
+# WEB SERVER: версія 3 з групуванням параметрів
+# ================================================================
+web_server:
+  port: 80
+  version: 3
+  sorting_groups:
+    - id: group_control
+      name: "Pump Control"
+      sorting_weight: 1
+    - id: group_power
+      name: "Power Settings"
+      sorting_weight: 2
+    - id: group_status
+      name: "Status & Monitoring"
+      sorting_weight: 3
+    - id: group_p1
+      name: "Mode P1 — Standard"
+      sorting_weight: 4
+    - id: group_p2
+      name: "Mode P2 — Economy"
+      sorting_weight: 5
+    - id: group_fault
+      name: "Fault & Recovery"
+      sorting_weight: 6
+
+# ================================================================
+# GLOBALS: Змінні стану (не зберігаються у flash)
+# ================================================================
+globals:
+  - id: g_state       # 0=stopped  1=running  2=resting  3=fault
+    type: int
+    restore_value: false
+    initial_value: '0'
+
+  - id: g_phase_ms
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+
+  - id: g_pulse_ms
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+
+  - id: g_ramp_up     # true=ramp up, false=ramp down
+    type: bool
+    restore_value: false
+    initial_value: 'true'
+
+  - id: g_level       # поточний рівень димера [0.0…1.0]
+    type: float
+    restore_value: false
+    initial_value: '0.0'
+
+  - id: g_fault_ms    # millis() початку аварії (0 = немає)
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+
+  - id: g_retry_count # лічильник спроб перезапуску
+    type: int
+    restore_value: false
+    initial_value: '0'
+
+  - id: g_led_tick    # лічильник тіків для LED-патернів (0…19, цикл 2 с)
+    type: uint8_t
+    restore_value: false
+    initial_value: '0'
+
+  - id: g_fault_enabled  # стан "Fault Detection" — зберігається у flash
+    type: bool
+    restore_value: true
+    initial_value: 'true'
+
+# ================================================================
+# SELECT: Вибір режиму роботи
+# ================================================================
+select:
+  - platform: template
+    name: "Operating Mode"
+    id: pump_mode
+    optimistic: true
+    restore_value: true
+    options:
+      - "P1 Standard"
+      - "P2 Economy"
+      - "P3 Constant"
+    initial_option: "P1 Standard"
+    web_server:
+      sorting_group_id: group_control
+      sorting_weight: 10
+    on_value:
+      then:
+        - lambda: |-
+            if (id(g_state) != 0) {
+              uint32_t now = millis();
+              id(g_state)    = 1;
+              id(g_phase_ms) = now;
+              id(g_pulse_ms) = now;
+              id(g_ramp_up)  = true;
+              id(g_fault_ms) = 0;
+            }
+
+# ================================================================
+# NUMBER: Спільні параметри потужності (для обох режимів)
+# ================================================================
+number:
+  - platform: template
+    name: "Max Power"
+    id: u_max
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 100
+    step: 1
+    initial_value: 75
+    restore_value: true
+    optimistic: true
+    mode: slider
+    web_server:
+      sorting_group_id: group_power
+      sorting_weight: 10
+
+  - platform: template
+    name: "Min Power"
+    id: u_min
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 100
+    step: 1
+    initial_value: 55
+    restore_value: true
+    optimistic: true
+    mode: slider
+    web_server:
+      sorting_group_id: group_power
+      sorting_weight: 20
+
+# ================================================================
+# NUMBER: Параметри P1 (Standard) — лише часові
+# ================================================================
+
+  - platform: template
+    name: "P1: Work Time"
+    id: p1_h_work
+    unit_of_measurement: "s"
+    min_value: 10
+    max_value: 3600
+    step: 1
+    initial_value: 120
+    restore_value: true
+    optimistic: true
+    mode: box
+    web_server:
+      sorting_group_id: group_p1
+      sorting_weight: 10
+
+  - platform: template
+    name: "P1: Rest Time"
+    id: p1_h_rest
+    unit_of_measurement: "s"
+    min_value: 10
+    max_value: 7200
+    step: 1
+    initial_value: 480
+    restore_value: true
+    optimistic: true
+    mode: box
+    web_server:
+      sorting_group_id: group_p1
+      sorting_weight: 20
+
+  - platform: template
+    name: "P1: Ramp Up Time"
+    id: p1_h_up
+    unit_of_measurement: "s"
+    min_value: 0.1
+    max_value: 60
+    step: 0.1
+    initial_value: 0.1
+    restore_value: true
+    optimistic: true
+    mode: box
+    web_server:
+      sorting_group_id: group_p1
+      sorting_weight: 30
+
+  - platform: template
+    name: "P1: Ramp Down Time"
+    id: p1_h_down
+    unit_of_measurement: "s"
+    min_value: 0.1
+    max_value: 120
+    step: 0.1
+    initial_value: 14.0
+    restore_value: true
+    optimistic: true
+    mode: box
+    web_server:
+      sorting_group_id: group_p1
+      sorting_weight: 40
+
+# ================================================================
+# NUMBER: Параметри P2 (Economy) — лише часові
+# ================================================================
+
+  - platform: template
+    name: "P2: Work Time"
+    id: p2_h_work
+    unit_of_measurement: "s"
+    min_value: 10
+    max_value: 3600
+    step: 1
+    initial_value: 60
+    restore_value: true
+    optimistic: true
+    mode: box
+    web_server:
+      sorting_group_id: group_p2
+      sorting_weight: 10
+
+  - platform: template
+    name: "P2: Rest Time"
+    id: p2_h_rest
+    unit_of_measurement: "s"
+    min_value: 10
+    max_value: 7200
+    step: 1
+    initial_value: 1740
+    restore_value: true
+    optimistic: true
+    mode: box
+    web_server:
+      sorting_group_id: group_p2
+      sorting_weight: 20
+
+  - platform: template
+    name: "P2: Ramp Up Time"
+    id: p2_h_up
+    unit_of_measurement: "s"
+    min_value: 0.1
+    max_value: 60
+    step: 0.1
+    initial_value: 0.1
+    restore_value: true
+    optimistic: true
+    mode: box
+    web_server:
+      sorting_group_id: group_p2
+      sorting_weight: 30
+
+  - platform: template
+    name: "P2: Ramp Down Time"
+    id: p2_h_down
+    unit_of_measurement: "s"
+    min_value: 0.1
+    max_value: 120
+    step: 0.1
+    initial_value: 14.0
+    restore_value: true
+    optimistic: true
+    mode: box
+    web_server:
+      sorting_group_id: group_p2
+      sorting_weight: 40
+
+# ================================================================
+# NUMBER: Параметри аварійного перезапуску
+# ================================================================
+
+  - platform: template
+    name: "Fault: Detection Time"
+    id: fault_detect_s
+    unit_of_measurement: "s"
+    min_value: 1
+    max_value: 60
+    step: 1
+    initial_value: 5
+    restore_value: true
+    optimistic: true
+    mode: box
+    web_server:
+      sorting_group_id: group_fault
+      sorting_weight: 10
+
+  - platform: template
+    name: "Fault: Retry Delay"
+    id: fault_retry_s
+    unit_of_measurement: "s"
+    min_value: 5
+    max_value: 3600
+    step: 5
+    initial_value: 30
+    restore_value: true
+    optimistic: true
+    mode: box
+    web_server:
+      sorting_group_id: group_fault
+      sorting_weight: 20
+
+# ================================================================
+# SWITCH: Вмикання/вимикання системи
+# ================================================================
+switch:
+  - platform: template
+    name: "Pump: Enabled"
+    id: pump_enable
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    web_server:
+      sorting_group_id: group_control
+      sorting_weight: 20
+    turn_on_action:
+      - lambda: |-
+          uint32_t now  = millis();
+          id(g_state)    = 1;
+          id(g_phase_ms) = now;
+          id(g_pulse_ms) = now;
+          id(g_ramp_up)  = true;
+          id(g_fault_ms) = 0;
+    turn_off_action:
+      - lambda: |-
+          id(g_state) = 0;
+          id(g_level) = 0.0f;
+          id(g_fault_ms) = 0;
+          id(dimmer_output).set_level(0.0f);
+
+  - platform: template
+    name: "Fault Detection: Enabled"
+    id: fault_enabled
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    web_server:
+      sorting_group_id: group_fault
+      sorting_weight: 5
+    lambda: |-
+      return id(g_fault_enabled);
+    turn_on_action:
+      - lambda: 'id(g_fault_enabled) = true;'
+    turn_off_action:
+      - lambda: 'id(g_fault_enabled) = false;'
+
+# ================================================================
+# SENSOR
+# ================================================================
+sensor:
+  - platform: template
+    name: "Power Level"
+    id: dimmer_level_pct
+    unit_of_measurement: "%"
+    accuracy_decimals: 1
+    update_interval: 500ms
+    web_server:
+      sorting_group_id: group_status
+      sorting_weight: 20
+    lambda: |-
+      return id(g_level) * 100.0f;
+
+  - platform: template
+    name: "Restart Attempts"
+    id: retry_count_sensor
+    accuracy_decimals: 0
+    update_interval: 5s
+    web_server:
+      sorting_group_id: group_fault
+      sorting_weight: 30
+    lambda: |-
+      return (float)id(g_retry_count);
+
+# ================================================================
+# BINARY SENSOR
+# ================================================================
+binary_sensor:
+  - platform: template
+    name: "Pump Status"
+    id: pump_status
+    device_class: running
+    web_server:
+      sorting_group_id: group_status
+      sorting_weight: 50
+    lambda: |-
+      // Гістерезис: різні пороги на увімкнення/вимкнення, щоб не смикалось біля межі.
+      static bool running = false;
+      if (id(g_state) != 1 || id(g_level) < 0.05f) {
+        running = false;
+        return running;
+      }
+      float i = id(pump_current).state;
+      if (!running && i > 0.35f)      running = true;
+      else if (running && i < 0.20f)  running = false;
+      return running;
+
+  - platform: template
+    name: "Pump Fault"
+    id: pump_fault
+    device_class: problem
+    web_server:
+      sorting_group_id: group_status
+      sorting_weight: 60
+    lambda: |-
+      return id(g_state) == 3;
+
+# ================================================================
+# TEXT SENSOR: стан + описи параметрів
+# ================================================================
+text_sensor:
+  - platform: template
+    name: "Operating Phase"
+    id: pump_phase_text
+    update_interval: 1s
+    web_server:
+      sorting_group_id: group_status
+      sorting_weight: 5
+    lambda: |-
+      switch (id(g_state)) {
+        case 0: return std::string("Stopped");
+        case 1: return std::string(id(g_ramp_up) ? "Running — Ramp Up" : "Running — Ramp Down");
+        case 2: return std::string("Resting");
+        case 3: return std::string("FAULT — Awaiting Restart");
+        default: return std::string("Unknown");
+      }
+
+  - platform: template
+    name: "Phase Remaining"
+    id: phase_remaining_s
+    update_interval: 1s
+    web_server:
+      sorting_group_id: group_status
+      sorting_weight: 10
+    lambda: |-
+      if (id(g_state) == 0) return std::string("0:00");
+      bool p1 = id(pump_mode).current_option() == "P1 Standard";
+      float total_ms;
+      if (id(g_state) == 1)
+        total_ms = (p1 ? id(p1_h_work).state : id(p2_h_work).state) * 1000.0f;
+      else if (id(g_state) == 2)
+        total_ms = (p1 ? id(p1_h_rest).state : id(p2_h_rest).state) * 1000.0f;
+      else
+        total_ms = id(fault_retry_s).state * 1000.0f;
+      float elapsed_ms = (float)(millis() - id(g_phase_ms));
+      float rem = (total_ms - elapsed_ms) / 1000.0f;
+      if (rem < 0.0f) rem = 0.0f;
+      int total_sec = (int)(rem + 0.5f);
+      int mm = total_sec / 60;
+      int ss = total_sec % 60;
+      char buf[16];
+      snprintf(buf, sizeof(buf), "%d:%02d", mm, ss);
+      return std::string(buf);
+
+  # --- Описи Power Settings ---
+  - platform: template
+    name: "ℹ Max Power"
+    entity_category: diagnostic
+    update_interval: 3600s
+    web_server:
+      sorting_group_id: group_power
+      sorting_weight: 15
+    lambda: |-
+      return std::string("Верхня межа потужності під час пульсації (%). "
+                         "Насос плавно розганяється до цього рівня. "
+                         "Однакове значення для обох режимів P1 та P2.");
+
+  - platform: template
+    name: "ℹ Min Power"
+    entity_category: diagnostic
+    update_interval: 3600s
+    web_server:
+      sorting_group_id: group_power
+      sorting_weight: 25
+    lambda: |-
+      return std::string("Нижня межа потужності під час пульсації (%). "
+                         "Насос плавно сповільнюється до цього рівня. "
+                         "Не може бути більшим за Max Power. "
+                         "Однакове значення для обох режимів P1 та P2.");
+
+  # --- Описи P1 ---
+  - platform: template
+    name: "P1: Work Time = "
+    id: p1_h_work_hint
+    entity_category: diagnostic
+    update_interval: 1s
+    web_server:
+      sorting_group_id: group_p1
+      sorting_weight: 12
+    lambda: |-
+      int sec = (int)id(p1_h_work).state;
+      char buf[24];
+      snprintf(buf, sizeof(buf), "%d хв %02d с", sec / 60, sec % 60);
+      return std::string(buf);
+
+  - platform: template
+    name: "ℹ P1: Work Time"
+    entity_category: diagnostic
+    update_interval: 3600s
+    web_server:
+      sorting_group_id: group_p1
+      sorting_weight: 15
+    lambda: |-
+      return std::string("Тривалість активної роботи насоса за один цикл (у секундах). "
+                         "Після закінчення цього часу димер вимикається і починається фаза паузи.");
+
+  - platform: template
+    name: "P1: Rest Time = "
+    id: p1_h_rest_hint
+    entity_category: diagnostic
+    update_interval: 1s
+    web_server:
+      sorting_group_id: group_p1
+      sorting_weight: 22
+    lambda: |-
+      int sec = (int)id(p1_h_rest).state;
+      char buf[24];
+      snprintf(buf, sizeof(buf), "%d хв %02d с", sec / 60, sec % 60);
+      return std::string(buf);
+
+  - platform: template
+    name: "ℹ P1: Rest Time"
+    entity_category: diagnostic
+    update_interval: 3600s
+    web_server:
+      sorting_group_id: group_p1
+      sorting_weight: 25
+    lambda: |-
+      return std::string("Тривалість паузи між циклами роботи (у секундах). "
+                         "Протягом цього часу насос повністю вимкнений (димер = 0%).");
+
+  - platform: template
+    name: "ℹ P1: Ramp Up Time"
+    entity_category: diagnostic
+    update_interval: 3600s
+    web_server:
+      sorting_group_id: group_p1
+      sorting_weight: 35
+    lambda: |-
+      return std::string("Час плавного розгону від Min Power до Max Power (у секундах). "
+                         "Менше значення — швидший розгін, більше — плавніший.");
+
+  - platform: template
+    name: "ℹ P1: Ramp Down Time"
+    entity_category: diagnostic
+    update_interval: 3600s
+    web_server:
+      sorting_group_id: group_p1
+      sorting_weight: 45
+    lambda: |-
+      return std::string("Час плавного спаду від Max Power до Min Power (у секундах). "
+                         "Один цикл пульсації = Ramp Up + Ramp Down, після чого повторюється.");
+
+  # --- Описи P2 ---
+  - platform: template
+    name: "P2: Work Time = "
+    id: p2_h_work_hint
+    entity_category: diagnostic
+    update_interval: 1s
+    web_server:
+      sorting_group_id: group_p2
+      sorting_weight: 12
+    lambda: |-
+      int sec = (int)id(p2_h_work).state;
+      char buf[24];
+      snprintf(buf, sizeof(buf), "%d хв %02d с", sec / 60, sec % 60);
+      return std::string(buf);
+
+  - platform: template
+    name: "ℹ P2: Work Time"
+    entity_category: diagnostic
+    update_interval: 3600s
+    web_server:
+      sorting_group_id: group_p2
+      sorting_weight: 15
+    lambda: |-
+      return std::string("Тривалість активної роботи насоса за один цикл (у секундах). "
+                         "Економ-режим розрахований на коротшу роботу і довшу паузу.");
+
+  - platform: template
+    name: "P2: Rest Time = "
+    id: p2_h_rest_hint
+    entity_category: diagnostic
+    update_interval: 1s
+    web_server:
+      sorting_group_id: group_p2
+      sorting_weight: 22
+    lambda: |-
+      int sec = (int)id(p2_h_rest).state;
+      char buf[24];
+      snprintf(buf, sizeof(buf), "%d хв %02d с", sec / 60, sec % 60);
+      return std::string(buf);
+
+  - platform: template
+    name: "ℹ P2: Rest Time"
+    entity_category: diagnostic
+    update_interval: 3600s
+    web_server:
+      sorting_group_id: group_p2
+      sorting_weight: 25
+    lambda: |-
+      return std::string("Тривалість паузи між циклами роботи (у секундах). "
+                         "В економ-режимі пауза значно довша для зниження навантаження на насос.");
+
+  - platform: template
+    name: "ℹ P2: Ramp Up Time"
+    entity_category: diagnostic
+    update_interval: 3600s
+    web_server:
+      sorting_group_id: group_p2
+      sorting_weight: 35
+    lambda: |-
+      return std::string("Час плавного розгону від Min Power до Max Power (у секундах).");
+
+  - platform: template
+    name: "ℹ P2: Ramp Down Time"
+    entity_category: diagnostic
+    update_interval: 3600s
+    web_server:
+      sorting_group_id: group_p2
+      sorting_weight: 45
+    lambda: |-
+      return std::string("Час плавного спаду від Max Power до Min Power (у секундах). "
+                         "Один цикл пульсації = Ramp Up + Ramp Down, після чого повторюється.");
+
+  # --- Описи Fault ---
+  - platform: template
+    name: "ℹ Fault: Detection Time"
+    entity_category: diagnostic
+    update_interval: 3600s
+    web_server:
+      sorting_group_id: group_fault
+      sorting_weight: 15
+    lambda: |-
+      return std::string("Скільки секунд підряд має бути відсутній струм при активному димері, "
+                         "щоб система визнала аварію і перейшла в режим очікування.");
+
+  - platform: template
+    name: "Fault: Retry Delay = "
+    id: fault_retry_s_hint
+    entity_category: diagnostic
+    update_interval: 1s
+    web_server:
+      sorting_group_id: group_fault
+      sorting_weight: 22
+    lambda: |-
+      int sec = (int)id(fault_retry_s).state;
+      char buf[24];
+      snprintf(buf, sizeof(buf), "%d хв %02d с", sec / 60, sec % 60);
+      return std::string(buf);
+
+  - platform: template
+    name: "ℹ Fault: Retry Delay"
+    entity_category: diagnostic
+    update_interval: 3600s
+    web_server:
+      sorting_group_id: group_fault
+      sorting_weight: 25
+    lambda: |-
+      return std::string("Скільки секунд система чекає після виявлення аварії перед наступною "
+                         "спробою запустити насос. Якщо насос знову не запускається — цикл повторюється.");
+
+# ================================================================
+# INTERVAL: Головна машина станів — неблокуюча, 100 мс
+#
+# Стани: 0=stopped → 1=running ⇄ 2=resting
+#                         ↓ (аварія)
+#                      3=fault → (retry delay) → 1=running
+# ================================================================
+interval:
+  - interval: 100ms
+    then:
+      - lambda: |-
+          if (id(g_state) == 0) return;
+
+          uint32_t now = millis();
+          bool p1 = id(pump_mode).current_option() == "P1 Standard";
+
+          // Часові параметри — залежать від режиму
+          float h_work_ms = (p1 ? id(p1_h_work).state : id(p2_h_work).state) * 1000.0f;
+          float h_rest_ms = (p1 ? id(p1_h_rest).state : id(p2_h_rest).state) * 1000.0f;
+          float h_up_ms   = (p1 ? id(p1_h_up).state   : id(p2_h_up).state)   * 1000.0f;
+          float h_down_ms = (p1 ? id(p1_h_down).state : id(p2_h_down).state) * 1000.0f;
+
+          // Параметри потужності — спільні для обох режимів
+          float pwr_max = id(u_max).state / 100.0f;
+          float pwr_min = id(u_min).state / 100.0f;
+
+          if (pwr_min > pwr_max) pwr_min   = pwr_max;
+          if (h_up_ms   < 1.0f)  h_up_ms   = 1.0f;
+          if (h_down_ms < 1.0f)  h_down_ms = 1.0f;
+
+          uint32_t phase_elapsed = now - id(g_phase_ms);
+
+          // ---- P3: постійно 100%, без циклів ----
+          if (id(pump_mode).current_option() == "P3 Constant") {
+            id(g_level) = 1.0f;
+            id(dimmer_output).set_level(1.0f);
+            // Аварія: немає струму при 100% потужності
+            if (id(g_fault_enabled) && id(pump_current).state < 0.3f) {
+              if (id(g_fault_ms) == 0) {
+                id(g_fault_ms) = now;
+              } else if ((float)(now - id(g_fault_ms)) >= id(fault_detect_s).state * 1000.0f) {
+                id(g_state)       = 3;
+                id(g_phase_ms)    = now;
+                id(g_fault_ms)    = 0;
+                id(g_level)       = 0.0f;
+                id(g_retry_count) = id(g_retry_count) + 1;
+                id(dimmer_output).set_level(0.0f);
+              }
+            } else {
+              id(g_fault_ms) = 0;
+            }
+            // LED: горить постійно (running)
+            id(g_led_tick) = (id(g_led_tick) + 1) % 20;
+            id(led_output).turn_on();
+            return;
+          }
+
+          // ---- RUNNING ----
+          if (id(g_state) == 1) {
+
+            if ((float)phase_elapsed >= h_work_ms) {
+              id(g_state)    = 2;
+              id(g_phase_ms) = now;
+              id(g_level)    = 0.0f;
+              id(g_fault_ms) = 0;
+              id(dimmer_output).set_level(0.0f);
+              return;
+            }
+
+            uint32_t pulse_elapsed = now - id(g_pulse_ms);
+            float level;
+
+            if (id(g_ramp_up)) {
+              if ((float)pulse_elapsed >= h_up_ms) {
+                id(g_ramp_up)  = false;
+                id(g_pulse_ms) = now;
+                level = pwr_max;
+              } else {
+                float t = (float)pulse_elapsed / h_up_ms;
+                level = pwr_min + (pwr_max - pwr_min) * t;
+              }
+            } else {
+              if ((float)pulse_elapsed >= h_down_ms) {
+                id(g_ramp_up)  = true;
+                id(g_pulse_ms) = now;
+                level = pwr_min;
+              } else {
+                float t = (float)pulse_elapsed / h_down_ms;
+                level = pwr_max - (pwr_max - pwr_min) * t;
+              }
+            }
+
+            if (level < 0.0f) level = 0.0f;
+            if (level > 1.0f) level = 1.0f;
+            id(g_level) = level;
+            id(dimmer_output).set_level(level);
+
+            // Виявлення аварії: немає струму при активному димері
+            if (id(g_fault_enabled) && level >= 0.05f && id(pump_current).state < 0.3f) {
+              if (id(g_fault_ms) == 0) {
+                id(g_fault_ms) = now;
+              } else if ((float)(now - id(g_fault_ms)) >= id(fault_detect_s).state * 1000.0f) {
+                id(g_state)       = 3;
+                id(g_phase_ms)    = now;
+                id(g_fault_ms)    = 0;
+                id(g_level)       = 0.0f;
+                id(g_retry_count) = id(g_retry_count) + 1;
+                id(dimmer_output).set_level(0.0f);
+                return;
+              }
+            } else {
+              id(g_fault_ms) = 0;
+            }
+
+          // ---- RESTING ----
+          } else if (id(g_state) == 2) {
+
+            if ((float)phase_elapsed >= h_rest_ms) {
+              id(g_state)    = 1;
+              id(g_phase_ms) = now;
+              id(g_pulse_ms) = now;
+              id(g_ramp_up)  = true;
+            }
+
+          // ---- FAULT: очікування перед спробою перезапуску ----
+          } else if (id(g_state) == 3) {
+
+            if ((float)phase_elapsed >= id(fault_retry_s).state * 1000.0f) {
+              id(g_state)    = 1;
+              id(g_phase_ms) = now;
+              id(g_pulse_ms) = now;
+              id(g_ramp_up)  = true;
+            }
+          }
+
+          // ---- LED ІНДИКАЦІЯ (GPIO8, цикл 20 тіків × 100 мс = 2 с) ----
+          // Stopped : вимкнений
+          // Running : постійно горить
+          // Resting : 1 короткий спалах раз на 2 с  ( █░░░░░░░░░░░░░░░░░░░ )
+          // Fault   : подвійний спалах раз на 2 с   ( ██░░██░░░░░░░░░░░░░░ )
+          id(g_led_tick) = (id(g_led_tick) + 1) % 20;
+          uint8_t t = id(g_led_tick);
+          bool led_on;
+          switch (id(g_state)) {
+            case 0:  led_on = false;           break;  // Stopped
+            case 1:  led_on = true;            break;  // Running — solid
+            case 2:  led_on = (t == 0);        break;  // Resting — 1 blink/2s
+            case 3:  led_on = (t < 2 || (t >= 4 && t < 6)); break; // Fault — double blink
+            default: led_on = false;
+          }
+          if (led_on) id(led_output).turn_on();
+          else        id(led_output).turn_off();

@@ -1,0 +1,93 @@
+# ================================================================
+# BUZZER: beeps on a fault (g_state == 3), silent otherwise.
+# Optional package. Variant F has the buzzer on the board; in variant M it is
+# an extra part, so its include line is commented out there.
+#
+# GPIO4, active HIGH -> gate of a low-side N-MOSFET (100k gate pull-down).
+# The buzzer is PASSIVE: it needs a square wave from LEDC. Level 0 = pin LOW.
+#
+# Pattern: the double beep of the fault LED every 2 s during the first minute,
+# then one double beep every 10 minutes. The restart attempts (fault -> running
+# -> fault) belong to the same fault, so they do not start a new minute; it ends
+# when the pump draws current, or the pump or the fault detection is switched off.
+# The pump logic is in core.yaml and is not touched here.
+# ================================================================
+substitutions:
+  buzzer_frequency: "4000Hz"   # resonance of the KLJ-5030-5040 of variant F
+  buzzer_hint: >-
+    Beeps when the system detects a fault: a double beep every 2 s for one minute,
+    then once every 10 minutes until the fault is gone. The setting survives a restart.
+
+output:
+  - platform: ledc
+    id: buzzer_output
+    pin: GPIO4
+    frequency: ${buzzer_frequency}
+
+globals:
+  - id: g_buzz_active     # a fault episode is being signalled
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+  - id: g_buzz_start_ms   # millis() when the episode started
+    type: uint32_t
+    restore_value: no
+    initial_value: '0'
+  - id: g_buzz_last_ms    # millis() when the last double beep started
+    type: uint32_t
+    restore_value: no
+    initial_value: '0'
+
+switch:
+  - platform: template
+    name: "Buzzer"
+    id: buzzer_enabled
+    icon: "mdi:bullhorn"
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON   # persisted to flash
+    web_server:
+      sorting_group_id: group_fault
+      sorting_weight: 30
+    turn_off_action:
+      - output.turn_off: buzzer_output
+
+text_sensor:
+  - platform: template
+    name: "ℹ Buzzer"
+    entity_category: diagnostic
+    update_interval: 3600s
+    web_server:
+      sorting_group_id: group_fault
+      sorting_weight: 35
+    lambda: |-
+      return std::string("${buzzer_hint}");
+
+interval:
+  - interval: 100ms
+    then:
+      - lambda: |-
+          const uint32_t LOUD_MS   = 60000;    // beep every 2 s during the first minute
+          const uint32_t REMIND_MS = 600000;   // then once every 10 minutes
+          uint32_t now = millis();
+          int state = id(g_state);
+
+          // End of the episode: stopped, detection off, or the pump draws current again.
+          if (state == 0 || !id(g_fault_enabled) ||
+              (state == 1 && id(pump_current).state >= 0.3f))
+            id(g_buzz_active) = false;
+
+          bool on = false;
+          if (state == 3 && id(g_fault_enabled)) {
+            if (!id(g_buzz_active)) {
+              id(g_buzz_active)   = true;
+              id(g_buzz_start_ms) = now;
+              id(g_buzz_last_ms)  = now;
+            }
+            uint32_t gap = (now - id(g_buzz_start_ms)) < LOUD_MS ? 2000 : REMIND_MS;
+            if (now - id(g_buzz_last_ms) >= gap) id(g_buzz_last_ms) = now;
+            uint32_t t = now - id(g_buzz_last_ms);
+            on = t < 200 || (t >= 400 && t < 600);   // double beep, as the fault LED
+          }
+          if (on && id(buzzer_enabled).state) id(buzzer_output).set_level(0.5f);
+          else                                id(buzzer_output).set_level(0.0f);

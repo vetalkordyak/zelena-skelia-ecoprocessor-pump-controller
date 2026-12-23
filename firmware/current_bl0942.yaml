@@ -1,0 +1,61 @@
+# ================================================================
+# CURRENT (variant F): BL0942 energy meter on the printed circuit board.
+# Shunt 1 mΩ in the pump N line, voltage divider 5 × 390 kΩ + 510 Ω —
+# the values ESPHome's default *_reference constants are computed for,
+# so no reference override is needed (calibrate against a meter if the
+# readings are off, see docs/first-start.md).
+# UART through two optocouplers: ESP RX GPIO20 <- BL0942 TX,
+# ESP TX GPIO21 -> BL0942 RX; 4800 baud, 8N1. The optocoupler
+# stages of board F do not invert (TX low -> LED on -> open-collector output
+# low, pull-ups on the receiving side; idle-high = LEDs off), hence no
+# `inverted`. UART0 is free because the logger uses USB_SERIAL_JTAG (board_esp32c3.yaml).
+# BL0942 measures true RMS in hardware, so the phase-cut waveform is fine.
+# ================================================================
+uart:
+  - id: bl0942_uart
+    rx_pin: GPIO20
+    tx_pin: GPIO21
+    baud_rate: 4800
+    stop_bits: 1
+
+sensor:
+  - platform: bl0942
+    uart_id: bl0942_uart
+    line_frequency: 50Hz
+    update_interval: 1s
+    current:
+      name: "Pump Current"
+      id: pump_current
+      unit_of_measurement: "A"
+      accuracy_decimals: 2
+      web_server:
+        sorting_group_id: group_status
+        sorting_weight: 30
+    voltage:
+      name: "Mains Voltage"
+      id: mains_voltage
+      accuracy_decimals: 1
+      web_server:
+        sorting_group_id: group_status
+        sorting_weight: 31
+    power:
+      name: "Pump Power"
+      id: pump_power
+      accuracy_decimals: 1
+      web_server:
+        sorting_group_id: group_status
+        sorting_weight: 32
+    energy:
+      name: "Pump Energy"
+      id: pump_energy
+      accuracy_decimals: 3
+      web_server:
+        sorting_group_id: group_status
+        sorting_weight: 33
+    frequency:
+      name: "Mains Frequency"
+      id: mains_frequency
+      accuracy_decimals: 2
+      web_server:
+        sorting_group_id: group_status
+        sorting_weight: 34

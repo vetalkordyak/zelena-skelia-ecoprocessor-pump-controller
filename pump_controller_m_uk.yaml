@@ -1,0 +1,16 @@
+# Drainage pump controller, ESP32-C3, variant M — wired modules (ESP32-C3 SuperMini + RobotDyn 8A + ACS712), 4-module DIN case.
+# Ukrainian web-UI hints. Secrets: cp secrets.example.yaml secrets.yaml
+# Build: esphome run pump_controller_m_uk.yaml
+# Before the first run with the pump: docs/first-start.md
+substitutions:
+  name: pump-controller
+  friendly_name: "Drainage Pump"
+  log_level: INFO          # DEBUG for troubleshooting
+
+packages:
+  core: !include firmware/core_uk.yaml
+  board: !include firmware/board_esp32c3.yaml
+  current: !include firmware/current_acs712.yaml
+  # Optional: passive buzzer on GPIO4 through a transistor (active HIGH). If you fitted
+  # one, remove the "# " at the start of the next line:
+  # buzzer: !include firmware/buzzer_uk.yaml

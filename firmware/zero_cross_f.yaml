@@ -1,0 +1,17 @@
+# ================================================================
+# ZERO CROSS AND DIMMER METHOD (variant F only): AC-input optocoupler EL814 on the board.
+# ZC (GPIO3) is LOW while the opto LED conducts and HIGH for a short
+# pulse around the mains zero:
+#   RISING  edge 0.16-0.80 ms BEFORE the zero -> used,
+#   FALLING edge 0.6-1.9 ms AFTER the zero (the ac_dimmer default).
+# `method: leading` releases the gate only at this edge. With FALLING the
+# gate stays on past the zero, the triac fires again and the pump runs at
+# nearly full power at any setting.
+# `leading` and RISING belong together: never change only one of them.
+# Variant M (RobotDyn module) keeps leading_pulse and the default edge
+# (board_esp32c3.yaml).
+# ================================================================
+output:
+  - id: !extend dimmer_output
+    method: leading
+    zero_cross_interrupt_type: RISING

@@ -1,0 +1,15 @@
+# Drainage pump controller, ESP32-C3, variant F — printed circuit board (ESP32-C3-WROOM-02-H4 + BL0942), 3-module DIN case.
+# English web-UI hints. Secrets: cp secrets.example.yaml secrets.yaml
+# Build: esphome run pump_controller_f.yaml
+# Before the first run with the pump: docs/first-start.md
+substitutions:
+  name: pump-controller
+  friendly_name: "Drainage Pump"
+  log_level: INFO          # DEBUG for troubleshooting
+
+packages:
+  core: !include firmware/core.yaml
+  board: !include firmware/board_esp32c3.yaml
+  current: !include firmware/current_bl0942.yaml
+  zero_cross: !include firmware/zero_cross_f.yaml
+  buzzer: !include firmware/buzzer.yaml

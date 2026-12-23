@@ -1,0 +1,54 @@
+# ================================================================
+# BOARD: ESP32-C3 — shared by variant M (ESP32-C3 SuperMini module)
+# and variant F (ESP32-C3-WROOM-02-H4 on the printed circuit board).
+# Pin map (same for M and F, see README.md):
+#   GPIO10 — dimmer gate (F: MOC3052 LED / M: RobotDyn PSM (DIM/PWM))
+#   GPIO3  — zero-cross input (RobotDyn Z-C / optocoupler)
+#   GPIO1  — ADC, ACS712 via 10k/12k divider (M only, current_acs712.yaml)
+#   GPIO20/21 — UART RX/TX to BL0942 (F only, current_bl0942.yaml)
+#   GPIO8  — status LED, active LOW (SuperMini on-board LED)
+#   GPIO2, GPIO9 — strapping/BOOT only, never used as signals
+# ================================================================
+esp32:
+  variant: esp32c3
+  board: esp32-c3-devkitm-1
+  flash_size: 4MB
+  framework:
+    type: esp-idf
+
+logger:
+  level: ${log_level}   # INFO; DEBUG for troubleshooting
+  hardware_uart: USB_SERIAL_JTAG   # native USB-C; frees UART0 (GPIO20/21) for BL0942
+
+wifi:
+  # The SuperMini's chip antenna is detuned at full TX power and the link
+  # gets worse, not better; 10 dB is the commonly working value.
+  output_power: 10dB
+
+output:
+  - platform: gpio
+    id: led_output
+    pin:
+      number: GPIO8
+      inverted: true  # LED is active LOW
+      # GPIO8 is a strapping pin (must be HIGH for download boot). The LED goes
+      # from 3V3 through a resistor to GPIO8 (SuperMini; same on board F), which
+      # holds it HIGH at reset, so using it as an output is safe.
+      ignore_strapping_warning: true
+
+  # Dimmer method: leading_pulse (a short gate pulse), as in the legacy firmware that
+  # already works with the same RobotDyn module. Do not set `leading` here: it drops the
+  # gate only at the next zero-cross interrupt, and the default FALLING edge comes after
+  # the real zero, so the triac fires again and the pump runs near full power at any level.
+  # Variant F overrides both in zero_cross_f.yaml: `leading` + RISING.
+  # Lamp test first: docs/first-start.md.
+  - platform: ac_dimmer
+    id: dimmer_output
+    gate_pin: GPIO10
+    zero_cross_pin:
+      number: GPIO3
+      mode:
+        input: true
+    min_power: 0.0
+    method: leading_pulse
+    # Zero-cross edge: default (FALLING) here, for the RobotDyn module of variant M.

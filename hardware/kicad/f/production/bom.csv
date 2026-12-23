@@ -1,0 +1,45 @@
+Comment,Designator,Footprint,LCSC Part #,Type,Assembly
+KLJ-5030-5040,BZ1,Buzzer_KLJ-5030,C18186311,extended,smt
+22nF X2,C1,C_Rect_L13.0mm_W5.0mm_P10.00mm_FKS3_FKP3_MKS4,C489074,extended,tht
+0.47uF X2,C2,C_Rect_L18.0mm_W9.0mm_P15.00mm_FKS3_FKP3,C22371566,extended,tht
+220uF 10V,"C3,C10",CP_EIA-7343-31_Kemet-D,C8024,extended,smt
+1uF,"C4,C5,C16",C_0603_1608Metric,C15849,basic,smt
+100nF,"C6,C11,C15",C_0603_1608Metric,C14663,basic,smt
+33nF,"C7,C8,C9",C_0603_1608Metric,C21117,basic,smt
+10uF,"C12,C13,C14",C_0805_2012Metric,C15850,basic,smt
+M7,"D1,D2",D_SMA,C95872,basic,smt
+BZT52C5V1,D3,D_SOD-123,C19077401,extended,smt
+red,D4,LED_0603_1608Metric,C2286,basic,smt
+B5819W,"D5,D6",D_SOD-123,C8598,basic,smt
+Fuse holder 5x20 (fuse not fitted),F1,FUSE-TH_L22.6-W9.0,C3131,extended,tht
+WAGO 2060-451,"J1,J2,J6,J7,J8,J9,J10,J11",WAGO_2060-451_998-404,C2765054,extended,smt
+USB-C,J3,USB_C_Receptacle_HRO_TYPE-C-31-M-12,C165948,extended,smt
+IDC 2x5 1.27,"J4,J5",IDC-Box_2x05_P1.27mm_HX-JN1.27,C42372547,extended,tht
+IRM-03-5,PS1,Converter_ACDC_MeanWell_IRM-03-xx_THT,C6969425,extended,tht
+T1635T-8G,Q1,TO-263-2,C2971203,extended,smt
+AO3400A,"Q2,Q3",SOT-23,C20917,basic,smt
+200,"R1,R2,R3",R_1206_3216Metric,C18002,extended,smt
+100,R4,R_0603_1608Metric,C22775,basic,smt
+100k,"R5,R37",R_0603_1608Metric,C25803,basic,smt
+51,"R6,R7",R_2512_6332Metric,C137021,extended,smt
+1m,R8,R_2512_6332Metric,C252657,extended,smt
+100k,"R9,R10,R11",R_1206_3216Metric,C17900,basic,smt
+22k,R12,R_0603_1608Metric,C31850,basic,smt
+68 fusible,"R13,R14",R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal,C2997115,extended,tht
+390k,"R15,R16,R17,R18,R19,R20,R21",R_1206_3216Metric,C17933,extended,smt
+510,"R22,R27",R_0603_1608Metric,C23193,basic,smt
+1k,"R23,R24",R_0603_1608Metric,C21190,basic,smt
+390,"R25,R32",R_0603_1608Metric,C23151,basic,smt
+2.2k,R26,R_0603_1608Metric,C4190,basic,smt
+3.3k,R28,R_0603_1608Metric,C22978,basic,smt
+10k,"R29,R30,R31,R33,R36",R_0603_1608Metric,C25804,basic,smt
+5.1k,"R34,R35",R_0603_1608Metric,C23186,basic,smt
+14D431K,RV1,RV_Disc_D15.5mm_W7.5mm_P7.5mm,C137830,extended,tht
+TS-1187A,SW2,SW_Push_1P1T_XKB_TS-1187A,C318884,basic,smt
+AP2112K-3.3,U2,SOT-23-5,C23380830,extended,smt
+MOC3052SR2VM,U3,SMDIP-6_W9.53mm_Clearance8mm,C899825,extended,smt
+EL814S1(A)(TU)-V,U4,SMDIP-4_W9.53mm_Clearance8mm,C48997823,extended,smt
+BL0942,U5,SSOP-10_3.9x4.9mm_P1.00mm,C2837510,extended,smt
+HT7533-1,U6,SOT-89-3,C14289,basic,smt
+EL817S1(A)(TU)-V,"U7,U8",SMDIP-4_W9.53mm_Clearance8mm,C17362267,extended,smt
+ESP32-C3-WROOM-02-H4,U10,ESP32-C3-WROOM-02_edge,C2944070,extended,smt

@@ -1,0 +1,8 @@
+# Buzzer (firmware/buzzer.yaml) with the Ukrainian web-UI hint.
+substitutions:
+  buzzer_hint: >-
+    Пищить, коли система виявила аварію: подвійний сигнал кожні 2 с протягом хвилини,
+    далі раз на 10 хвилин, доки аварія не мине. Налаштування зберігається після перезапуску.
+
+packages:
+  buzzer: !include buzzer.yaml
