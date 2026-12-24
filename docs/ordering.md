@@ -32,7 +32,17 @@ All are meant for a box in the shade with up to **+45 °C** of air around the ca
 
 - **Order the two boards as separate items** in one cart, not as a panel: PCBWay priced a panel with two different boards about ten times higher.
 - The two long plated slots 1.4 × 4 mm on the mains board are intentional.
-- PCBWay price on 2026-12-24: **$5 for each board (5 pcs)**, plus delivery.
+- **What it cost the author at [PCBWay](https://www.pcbway.com/)** (checkout to Ukraine, 2026-12-24, 5 pcs of each board):
+
+  | | USD |
+  |---|---|
+  | mains board, 5 pcs | 5.00 |
+  | logic board, 5 pcs | 5.00 |
+  | PostNL delivery, 11–33 working days | 9.15 |
+  | card fee | 0.94 |
+  | **Total** | **≈ 20** (≈ 15, about 680 UAH, with a $5 coupon) |
+
+  Courier delivery (DHL) was about $110. Prices change: check them before you order.
 - Before you pay, try the parts on the 1:1 print: [assembly-h.md](./assembly-h.md), section 1.
 
 ### Variant M: ready-made modules
@@ -197,7 +207,17 @@ Printing and building: [assembly-f.md](./assembly-f.md).
 
 - **Замовляйте дві плати окремими позиціями** в одному кошику, не панеллю: панель із двома різними платами PCBWay порахував удесятеро дорожче.
 - Два довгі металізовані отвори 1,4 × 4 мм на платі 230 В — навмисні.
-- Ціна на PCBWay 24.12.2026: **$5 за кожну плату (5 шт.)**, плюс доставка.
+- **Скільки вийшло в автора на [PCBWay](https://www.pcbway.com/)** (оформлення в Україну, 24.12.2026, по 5 шт. кожної плати):
+
+  | | USD |
+  |---|---|
+  | плата 230 В, 5 шт. | 5,00 |
+  | плата логіки, 5 шт. | 5,00 |
+  | доставка PostNL, 11–33 робочі дні | 9,15 |
+  | комісія за картку | 0,94 |
+  | **Разом** | **≈ 20** (з купоном на $5 — ≈ 15, близько 680 грн) |
+
+  Кур'єром (DHL) доставка коштувала близько $110. Ціни змінюються: перевірте перед замовленням.
 - До оплати приміряйте деталі на роздруківці 1:1: [assembly-h.md](./assembly-h.md), розділ 1.
 
 ### Варіант M: готові модулі

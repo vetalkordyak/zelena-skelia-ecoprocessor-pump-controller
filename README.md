@@ -205,7 +205,7 @@ Everything below is in one Ukrainian shop, **[arduino.ua](https://arduino.ua/)**
 
 You also need:
 
-- **two boards**, made from the Gerber archives; PCBWay asked **$5 for 5 pcs** of each on 2026-12-24, without delivery: [`docs/ordering.md`](./docs/ordering.md#variant-h-two-boards-and-ready-made-modules);
+- **two boards**, made from the Gerber archives; at PCBWay **$5 for 5 pcs** of each plus **$9.15** delivery to Ukraine, about **$20** for everything (2026-12-24): [`docs/ordering.md`](./docs/ordering.md#variant-h-two-boards-and-ready-made-modules);
 - 6 short thin wires (leftovers of the ribbon will do), 2 cable ties, M3 screws (sizes in [`docs/assembly-h.md`](./docs/assembly-h.md));
 - **varistor 14D431K**: arduino.ua does not have it; the controller works without it and it can be soldered in later;
 - the pump (AC, single-phase, ~220 V, up to ~300 W).
