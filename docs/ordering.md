@@ -6,10 +6,34 @@
 
 You order and pay for everything yourself. Prices and links are **as of 2026-12-22**; check them before you buy.
 
+- ★ [Variant H](#variant-h-two-boards-and-ready-made-modules), **recommended**: two boards you solder yourself and ready-made modules, 3-module DIN case.
 - [Variant M](#variant-m-ready-made-modules): ready-made modules, 4-module DIN case, some soldering in the wires.
 - [Variant F](#variant-f-printed-circuit-board): a printed circuit board (PCB) assembled by JLCPCB, 3-module DIN case, no soldering of the board.
 
-Both are meant for a box in the shade with up to **+45 °C** of air around the case. +60 °C (sun) is the worst case.
+All are meant for a box in the shade with up to **+45 °C** of air around the case. +60 °C (sun) is the worst case.
+
+### Variant H: two boards and ready-made modules
+
+**The recommended variant.** Parts: [table with arduino.ua links](../README.md#1-components). Only the boards are described here.
+
+| Board | File to upload | Size |
+|---|---|---|
+| mains (230 V) | [`pump_h_power_gerbers.zip`](../hardware/kicad/h/production/pump_h_power_gerbers.zip) | 51 × 61.5 mm |
+| logic (ESP32) | [`pump_h_logic_gerbers.zip`](../hardware/kicad/h/production/pump_h_logic_gerbers.zip) | 48 × 57.5 mm |
+
+| Option | Value |
+|---|---|
+| Quantity | 5 (usually the minimum) |
+| Material, layers, thickness | FR-4, 2 layers, 1.6 mm |
+| Copper, finish | 1 oz, HASL |
+| Min. track / hole | 0.4 mm / 0.3 mm |
+| Colour | any |
+| Assembly, stencil | no |
+
+- **Order the two boards as separate items** in one cart, not as a panel: PCBWay priced a panel with two different boards about ten times higher.
+- The two long plated slots 1.4 × 4 mm on the mains board are intentional.
+- PCBWay price on 2026-12-24: **$5 for each board (5 pcs)**, plus delivery.
+- Before you pay, try the parts on the 1:1 print: [assembly-h.md](./assembly-h.md), section 1.
 
 ### Variant M: ready-made modules
 
@@ -147,10 +171,34 @@ Printing and building: [assembly-f.md](./assembly-f.md).
 
 Усе замовляєте й оплачуєте ви самі. Ціни й посилання — **станом на 2026-12-22**; перевірте їх перед покупкою.
 
+- ★ [Варіант H](#варіант-h-дві-плати-й-готові-модулі), **рекомендований**: дві плати, які паяєте самі, і готові модулі, DIN-корпус на 3 модулі.
 - [Варіант M](#варіант-m-готові-модулі): готові модулі, DIN-корпус на 4 модулі, трохи пайки в дротах.
 - [Варіант F](#варіант-f-друкована-плата): друкована плата, яку збирає JLCPCB, DIN-корпус на 3 модулі, паяти плату не треба.
 
-Обидва розраховані на бокс у тіні, де повітря навколо корпусу до **+45 °C**. +60 °C (сонце) — найгірший випадок.
+Усі розраховані на бокс у тіні, де повітря навколо корпусу до **+45 °C**. +60 °C (сонце) — найгірший випадок.
+
+### Варіант H: дві плати й готові модулі
+
+**Рекомендований варіант.** Деталі — [таблиця з посиланнями на arduino.ua](../README_uk.md#1-компоненти). Нижче — лише плати.
+
+| Плата | Файл для завантаження | Розмір |
+|---|---|---|
+| 230 В | [`pump_h_power_gerbers.zip`](../hardware/kicad/h/production/pump_h_power_gerbers.zip) | 51 × 61,5 мм |
+| логіки (ESP32) | [`pump_h_logic_gerbers.zip`](../hardware/kicad/h/production/pump_h_logic_gerbers.zip) | 48 × 57,5 мм |
+
+| Параметр | Значення |
+|---|---|
+| Кількість | 5 (зазвичай це мінімум) |
+| Матеріал, шари, товщина | FR-4, 2 шари, 1,6 мм |
+| Мідь, покриття | 1 oz, HASL |
+| Мін. доріжка / отвір | 0,4 мм / 0,3 мм |
+| Колір | будь-який |
+| Монтаж деталей, трафарет | ні |
+
+- **Замовляйте дві плати окремими позиціями** в одному кошику, не панеллю: панель із двома різними платами PCBWay порахував удесятеро дорожче.
+- Два довгі металізовані отвори 1,4 × 4 мм на платі 230 В — навмисні.
+- Ціна на PCBWay 24.12.2026: **$5 за кожну плату (5 шт.)**, плюс доставка.
+- До оплати приміряйте деталі на роздруківці 1:1: [assembly-h.md](./assembly-h.md), розділ 1.
 
 ### Варіант M: готові модулі
 

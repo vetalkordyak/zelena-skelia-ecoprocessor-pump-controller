@@ -1,0 +1,23 @@
+# ================================================================
+# VARIANT H (hybrid): what differs from M and F. Not tested on hardware yet.
+#   zero cross - two PC817 head to tail on the board, 10k pull-up: same signal as EL814 of
+#                variant F, so zero_cross_f.yaml is used (leading + RISING). M2 of the DMR-02
+#                dimmer is NOT connected: it reports only every second zero.
+#   gate       - GPIO10 -> 100 Ohm -> M1 of the DMR-02, active HIGH.
+#   current    - divider 10k/10k instead of 10k/12k: 9.91 * 1.0909 = 10.81.
+#   buzzer     - ready module, ACTIVE, low level = sound, fed from 3.3 V.
+# ================================================================
+sensor:
+  - id: !extend pump_current
+    filters:                     # added after the multiply of current_acs712.yaml
+      - multiply: 1.0909
+
+output:
+  - id: !extend buzzer_output
+    pin:
+      number: GPIO4
+      inverted: true             # silent = HIGH
+    # any level above zero = steady LOW: the module makes the tone itself
+    min_power: 1.0
+    max_power: 1.0
+    zero_means_zero: true

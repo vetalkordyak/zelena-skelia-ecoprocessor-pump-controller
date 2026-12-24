@@ -16,34 +16,51 @@
 багатоступеневий захист насоса від перевантажень та автоматичний перезапуск
 після аварії.
 
-У проєкті два апаратні варіанти зі спільним ядром прошивки (перша збірка на ESP8266 збережена як
-[legacy](#53-legacy-esp8266-wemos-d1-mini)):
+У проєкті три апаратні варіанти зі спільним ядром прошивки. **Починайте з H: він основний і рекомендований.** (Перша збірка на ESP8266 збережена як
+[legacy](#53-legacy-esp8266-wemos-d1-mini).)
 
 | Варіант | Що це | Корпус |
 |---------|-------|--------|
+| ★ **H** — дві плати + готові модулі, **рекомендований** | дві невеликі плати, які паяєте самі (лише вивідні деталі), з модулями: димер DMR-02, ESP32-C3 SuperMini, ACS712-5A, M402.1-5V; усі деталі з одного магазину: [таблиця з посиланнями](#1-компоненти), складання: [`docs/assembly-h.md`](./docs/assembly-h.md) | DIN-корпус із 3D-друку на **3 модулі** (52,5 мм) |
 | **F** — друкована плата | одна плата, яку складає **JLCPCB**; розламується на дві, що стоять одна над одною (ESP32-C3-WROOM-02-H4, облік BL0942, SMD-симістор T1635T-8G, блок живлення MEAN WELL IRM-03-5) | DIN-корпус із 3D-друку на **3 модулі** (52,5 мм) |
 | **M** — готові модулі | димер RobotDyn 8A з радіатором, ESP32-C3 SuperMini, HLK-PM01 і ACS712-5A, з'єднані короткими дротами | DIN-корпус із 3D-друку на **4 модулі** (70 мм) |
 
-Обидва розраховані на бокс надворі: розрахункова температура довкола **+45 °C** (бокс у тіні), найгірша
+**Чому H:** корпус такий самий вузький, як у F, складання на виробництві не потрібне, а деталі коштують близько 727 грн в одному магазині.
+F — якщо не хочете паяти, M — якщо не хочете замовляти плати.
+
+Усі розраховані на бокс надворі: розрахункова температура довкола **+45 °C** (бокс у тіні), найгірша
 **+60 °C** (сонце); обмеження — у розділі 7.
 
 ## Що нового
 
-- **Нова прошивка для ESP32-C3**: `pump_controller_f*.yaml` і `pump_controller_m*.yaml`.
+- **Варіант H, тепер рекомендований**: дві плати, корпус, прошивка й таблиця деталей з посиланнями.
+- **Нова прошивка для ESP32-C3**: `pump_controller_h*.yaml`, `pump_controller_f*.yaml` і `pump_controller_m*.yaml`.
 - **Друкована плата** для варіанта F, разом із файлами для замовлення її вже складеною.
-- **Два нові корпуси для 3D-друку** на DIN-рейку, по одному на варіант.
+- **Три нові корпуси для 3D-друку** на DIN-рейку, по одному на варіант.
 - Стара прошивка для ESP8266 збережена в [`legacy/`](./legacy/esp8266/).
 
 > ⚠️ **Статус: ще не зібрано.** Нове залізо спроєктоване й перевірене на моделях, але його **ще не збирали
 > й не випробовували**, а нова прошивка ще не працювала на справжньому залізі. Установка автора, яка
-> зараз працює, використовує стару версію (legacy). Якщо збираєте варіант F або M, перший запуск
+> зараз працює, використовує стару версію (legacy). Корпус H — перша версія для пробного друку. Хоч який варіант збираєте, перший запуск
 > робіть із лампою ([`docs/first-start.md`](./docs/first-start.md)) і лише потім підключайте насос.
 
 ## 3D-вигляд і зображення
 
-### 🧊 Відкрити в браузері: [друкована плата (F)](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#f) · [готові модулі (M)](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#m)
+### 🧊 Відкрити в браузері: [★ H, корпус](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#h) · [★ H, плати й дроти](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#hb) · [друкована плата (F)](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#f) · [готові модулі (M)](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#m)
 
 Встановлювати нічого не треба. Кожне зображення нижче відкриває 3D-вигляд свого варіанта.
+
+**★ Варіант H: корпус**
+
+| закритий | без кришки | розібраний |
+|---|---|---|
+| [![Варіант H: закритий](./hardware/3d-view/img/h-closed.png)](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#h) | [![Варіант H: без кришки](./hardware/3d-view/img/h-open.png)](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#h) | [![Варіант H: розібраний](./hardware/3d-view/img/h-explode.png)](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#h) |
+
+**★ Варіант H: плати**
+
+| плата 230 В | плата логіки | разом із дротами в корпусі |
+|---|---|---|
+| [![Варіант H: плата 230 В](./hardware/kicad/h/renders/power-top.png)](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#hb) | [![Варіант H: плата логіки](./hardware/kicad/h/renders/logic-top.png)](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#hb) | [![Варіант H: разом із дротами в корпусі](./hardware/3d-view/img/h-wires.png)](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#hb) |
 
 **Варіант F: корпус для друкованої плати**
 
@@ -156,6 +173,38 @@
 
 ## 1. Компоненти
 
+### ★ Варіант H — дві плати й готові модулі (рекомендований, DIN-корпус на 3 модулі)
+
+Усе нижче є в одному магазині, **[arduino.ua](https://arduino.ua/)**. Ціни й наявність — станом на 2026-12-24, без доставки.
+
+| # | Деталь | К-сть | Ціна, грн | Навіщо |
+|---|---|---|---|---|
+| 1 | [Димер DMR-02, 50×25 мм](https://arduino.ua/prod2958-dimmer-220v-dlya-arduino) | 1 | 169 | плавна потужність насоса |
+| 2 | [ESP32-C3 SuperMini (у магазині «ESP32-C3 Mini»), USB-C](https://arduino.ua/prod6618-esp32-c3-mini-type-c-wifi-2-4-ggc-802-11bgn-bluetooth-5) | 1 | 179 | контролер, Wi-Fi |
+| 3 | [Модуль ACS712 5A (GY-712)](https://arduino.ua/prod2259-datchik-toka-acs712-5a-gy-712) | 1 | 45 | струм насоса |
+| 4 | [Блок живлення M402.1-5V (або HLK-PM01)](https://arduino.ua/prod8100-blok-jivlennya-m402-1-5v-5v-3-5w-0-7a) | 1 | 111 | 230 В → 5 В, ізольований |
+| 5 | [Радіатор 45×23×16 мм, TO-220](https://arduino.ua/prod7586-radiator-aluminivii-15-mm-chornii-dlya-tranzistoriv-to-220) | 1 | 21 | охолоджує симістор димера |
+| 6 | [Модуль бузера, активний, low level](https://arduino.ua/prod8130-modyl-z-dinamikom-aktivnii-buzzer-low-level) | 1 | 24 | сигнал аварії |
+| 7 | [Оптопара PC817, DIP-4](https://arduino.ua/prod623-optron-pc817-dip-4) | 2 | 8 | детектор нуля мережі |
+| 8 | [Клема KF301-2P, 5 мм](https://arduino.ua/prod428-klemnik-podviinii-5mm-kf301-2p) | 1 | 5 | вхід мережі |
+| 9 | [Запобіжник 5 А під пайку](https://arduino.ua/prod6129-zapobijnik-sklyanii-5-0a-pid-paiky-1sht) | 1 | 3 | захист; візьміть кілька про запас |
+| 10 | [Конденсатор 100 мкФ 25 В](https://arduino.ua/prod6462-kondensator-elektrolitichnii-jccon-100mkf-25v-lowesr) | 1 | 5 | рівні 5 В |
+| 11 | [Світлодіод 3 мм, червоний](https://arduino.ua/prod5838-svitlodiod-3mm-chervonii) | 1 | 2 | стан |
+| 12 | [Шлейф на 10 жил, 20 см](https://arduino.ua/prod561-shleif-10-pinovii-20sm) | 1 | 26 | з'єднує дві плати |
+| 13 | [Набір резисторів 0,25 Вт: потрібні 100 кОм × 5, 10 кОм × 3, 470 Ом × 1, 100 Ом × 1](https://arduino.ua/prod6150-nabir-rezistoriv-0-25w-600sht-v-2) | 1 | 129 | не потрібен, якщо ці номінали у вас є |
+| | **Разом** | | **727** | без набору резисторів: 598 |
+| 14 | [Термопаста КПТ-8](https://arduino.ua/prod2447-termopasta-kpt-8y-shpric-4-2g-2ml) | 1 | 37 | між симістором і радіатором |
+| 15 | [Термопрокладка 0,5 мм, у два шари](https://arduino.ua/prod1717-silikonovaya-prokladka-pod-radiator-100x100x0-5mm) | 1 | 59 | між радіатором і пластиком |
+| 16 | [Дріт силіконовий 18AWG, червоний, 50 см](https://arduino.ua/prod3578-kabel-18awg-v-silikonovoi-izolyacii-50sm-krasnii) | 1 | 18 | 230 В, L |
+| 17 | [Дріт силіконовий 18AWG, синій, 50 см](https://arduino.ua/prod7493-kabel-18awg-v-silikonovii-izolyacii-50sm-sinii) | 1 | 18 | 230 В, N |
+
+Ще потрібно:
+
+- **дві плати** — за архівами Gerber, на PCBWay 24.12.2026 було по **$5 за 5 шт.** кожна, без доставки: [`docs/ordering.md`](./docs/ordering.md#варіант-h-дві-плати-й-готові-модулі);
+- 6 коротких тонких дротів (підійдуть залишки шлейфа), 2 стяжки, гвинти M3 (розміри — в [`docs/assembly-h.md`](./docs/assembly-h.md));
+- **варистор 14D431K** — на arduino.ua його немає; контролер працює й без нього, впаяти можна пізніше;
+- насос (AC, однофазний, ~220 В, до ~300 Вт).
+
 ### Варіант M — готові модулі (DIN-корпус на 4 модулі)
 
 | # | Компонент | Призначення | Посилання на закупівлю |
@@ -186,7 +235,10 @@
 
 Покрокова проводка варіанта M (кожен дріт: звідки, куди, переріз, довжина,
 наконечник/пайка) — у [`docs/wiring-m.md`](./docs/wiring-m.md).
-Варіант F розведено на платі.
+Варіант F розведено на платі. Варіант H: [`docs/assembly-h.md`](./docs/assembly-h.md), розділ 3.
+
+Схеми нижче — для M і F. **У H інакше:** ACS712 стоїть у проводі L **перед** димером (струм той самий), нуль мережі ловлять
+два PC817 на платі 230 В, а димер живиться від 5 В.
 
 ### 2.1 Силове коло 220В (мережа → димер → давач струму → насос)
 
@@ -227,14 +279,14 @@
               └───────────────────────────────────────────┘
 ```
 
-Запобіжник **T5 А** (5×20) стоїть на вході мережі в обох варіантах.
+Запобіжник **T5 А** (5×20) стоїть на вході мережі в M і F; у H запобіжник 5 А впаяний у плату 230 В.
 
 ### 2.2 Керуючі сигнали → ESP32-C3
 
 ```
   GATE (на симістор / димер)    ◄───────────  GPIO10
   ZERO-CROSS (з димера / ZC)    ───────────►  GPIO3
-  M: ACS712 OUT через 10k/12k   ───────────►  GPIO1 (АЦП)
+  M: ACS712 OUT через 10k/12k   ───────────►  GPIO1 (АЦП)      (H: 10k/10k)
   F: UART BL0942 (оптопари)     RX ◄─ GPIO20,  TX ─► GPIO21
   LED-індикатор                 ◄───────────  GPIO8 (активний LOW)
 ```
@@ -255,7 +307,7 @@
 плати. «Гаряча» сторона BL0942 живиться від мережі безтрансформаторно
 (через гасильний конденсатор) і обмінюється даними з ESP через дві оптопари.
 
-**Розпіновка ESP32-C3 (за `firmware/board_esp32c3.yaml`, однакова для M і F):**
+**Розпіновка ESP32-C3 (за `firmware/board_esp32c3.yaml`, однакова для всіх варіантів; H використовує GPIO10, 3, 1, 8 і 4):**
 
 | Пін | Функція | M | F |
 |-----|---------|---|---|
@@ -272,6 +324,7 @@
 > ⚠️ **VCC RobotDyn — лише від 3V3.** Вихід Z-C підтягнутий до VCC модуля, а
 > піни ESP32-C3 **не витримують 5 В**. Виміряйте Z-C (≤ 3,3 В) перед
 > підключенням GPIO3 — див. [`docs/first-start.md`](./docs/first-start.md).
+> Це про M: у H димер живиться від 5 В, бо його вихід M2 не під'єднано.
 
 > ⚠️ **Небезпека ураження струмом.** Димер, давач струму (послідовно з
 > фазою), блок живлення і (у F) уся силова частина плати працюють під
@@ -393,7 +446,7 @@ Work Time, Rest Time, Ramp Up і Ramp Down у цій прошивці за за�
 
 ### Захист від аварії
 
-Якщо димер активний (`level ≥ 5%`), а датчик струму (`pump_current`: ACS712 у M, BL0942 у F) не бачить
+Якщо димер активний (`level ≥ 5%`), а датчик струму (`pump_current`: ACS712 у H і M, BL0942 у F) не бачить
 струму понад **Fault: Detection Time** секунд — система вважає це аварією
 (перевантаження / заклинювання ротора), вимикає насос, чекає
 **Fault: Retry Delay** секунд і пробує запустити знову. Лічильник спроб
@@ -403,10 +456,10 @@ Work Time, Rest Time, Ramp Up і Ramp Down у цій прошивці за за�
 ### Вимірювання струму (RMS)
 
 Через фазове різання димера струм насоса — не гладка синусоїда, а короткі
-імпульси. Обидва варіанти віддають логіці аварій один і той самий сенсор
+імпульси. Усі варіанти віддають логіці аварій один і той самий сенсор
 `pump_current` (А):
 
-- **M** — сигнал ACS712 читає АЦП (GPIO1), а `ct_clamp` рахує змінне RMS по
+- **H, M** — сигнал ACS712 читає АЦП (GPIO1), а `ct_clamp` рахує змінне RMS по
   вікну **200 мс** (10 цілих періодів мережі), тож фазове різання
   усереднюється незалежно від моменту початку відліку; постійну складову
   (≈ 2,5 В) `ct_clamp` прибирає сам;
@@ -488,6 +541,7 @@ Work Time, Rest Time, Ramp Up і Ramp Down у цій прошивці за за�
 3. Перша прошивка — через USB-C (рідний USB, без додаткового адаптера),
    **лише при вийнятій вилці**:
    ```bash
+   .venv-esphome/bin/esphome run pump_controller_h_uk.yaml   # варіант H (рекомендований)
    .venv-esphome/bin/esphome run pump_controller_m_uk.yaml   # варіант M
    .venv-esphome/bin/esphome run pump_controller_f_uk.yaml   # варіант F
    ```
@@ -505,16 +559,17 @@ Work Time, Rest Time, Ramp Up і Ramp Down у цій прошивці за за�
 
 | Файл | Призначення |
 |------|-------------|
-| `pump_controller_{m,f}.yaml`, `pump_controller_{m,f}_uk.yaml` | точки входу: лише `substitutions` + `packages` (підказки EN / UA) |
+| `pump_controller_{h,m,f}.yaml`, `pump_controller_{h,m,f}_uk.yaml` | точки входу: лише `substitutions` + `packages` (підказки EN / UA) |
 | `firmware/core.yaml`, `firmware/core_uk.yaml` | логіка насоса (режими P1/P2/P3, рампи, захист від аварій, веб-інтерфейс) — перенесена без змін зі старої збірки |
 | `firmware/board_esp32c3.yaml` | ESP32-C3, esp-idf, логер на рідному USB, `wifi.output_power: 10dB`, LED GPIO8, `ac_dimmer` gate GPIO10 / zero-cross GPIO3, `method: leading_pulse` |
-| `firmware/zero_cross_f.yaml` | **F**: `method: leading` + `zero_cross_interrupt_type: RISING` |
-| `firmware/buzzer.yaml`, `firmware/buzzer_uk.yaml` | зумер на GPIO4: під час аварії подвійний сигнал кожні 2 с протягом хвилини, далі раз на 10 хв; вимикач «Buzzer». У **F** увімкнено, у **M** рядок закоментовано |
-| `firmware/current_acs712.yaml` | **M**: ACS712 на GPIO1 → сенсор `pump_current` |
+| `firmware/variant_h.yaml` | **H**: дільник ACS712 10к/10к, активний модуль бузера (звучить від низького рівня) |
+| `firmware/zero_cross_f.yaml` | **H, F**: `method: leading` + `zero_cross_interrupt_type: RISING` |
+| `firmware/buzzer.yaml`, `firmware/buzzer_uk.yaml` | зумер на GPIO4: під час аварії подвійний сигнал кожні 2 с протягом хвилини, далі раз на 10 хв; вимикач «Buzzer». У **H** і **F** увімкнено, у **M** рядок закоментовано |
+| `firmware/current_acs712.yaml` | **H, M**: ACS712 на GPIO1 → сенсор `pump_current` |
 | `firmware/current_bl0942.yaml` | **F**: BL0942 по UART GPIO20/GPIO21 → сенсор `pump_current` (+ напруга, потужність, енергія, частота) |
 
 **M** лишається на методі `leading_pulse`, як стара збірка з тим самим модулем RobotDyn.
-**F** працює з `leading` разом із фронтом нуля `RISING`: міняти лише одне з двох не можна.
+**H** і **F** працюють з `leading` разом із фронтом нуля `RISING`: міняти лише одне з двох не можна.
 Жоден із них ще не підтверджений на справжньому залізі.
 
 ### 5.3 Legacy: ESP8266 (Wemos D1 mini)
@@ -533,19 +588,19 @@ HLK-5M05.
 
 - **Мережа 230 В / 50 Гц.** Усі роботи з проводкою 220В — тільки
   знеструмленими, руками кваліфікованого фахівця, через автоматичний вимикач
-  і **УЗО (30 мА)**. В обох варіантах сторона димера/симістора — під
+  і **УЗО (30 мА)**. В усіх варіантах сторона димера/симістора — під
   потенціалом мережі.
 - **Спершу лампа.** Перше вмикання нового екземпляра — з лампою розжарювання
   (60–100 Вт) як навантаженням, бажано через подовжувач з автоматом 6 А і
   УЗО ([`docs/first-start.md`](./docs/first-start.md)). Лише
   потім — насос.
-- **До першого вмикання обох варіантів:** прозвонка й вимірювання ізоляції
+- **До першого вмикання будь-якого варіанта:** прозвонка й вимірювання ізоляції
   мегаомметром (500 В постійного струму) мережа ↔ низька напруга, при
-  вийнятій вилці ([`docs/assembly-m.md`](./docs/assembly-m.md),
+  вийнятій вилці ([`docs/assembly-h.md`](./docs/assembly-h.md), [`docs/assembly-m.md`](./docs/assembly-m.md),
   [`docs/assembly-f.md`](./docs/assembly-f.md)).
 - **Правило з USB:** прошивка через USB — лише при вийнятій вилці; поки подано
   мережу, USB-кабель від'єднаний (логи й оновлення — по Wi-Fi).
-- Запобіжник **T5 А** — на вході мережі в обох варіантах; пусковий струм
+- Запобіжник 5 А — на вході мережі в усіх варіантах (**T5 А** у M і F); пусковий струм
   насоса в кілька разів більший за номінальний — виміряйте його до
   остаточного вибору.
 - Корпус друкується з **ASA** і **PETG** (яка деталь з чого — розділ 7; PLA розм'якшується при ~55–60 °C) і не
@@ -560,7 +615,11 @@ HLK-5M05.
 
 ## 7. Корпус (3D-друк)
 
-Обидва корпуси друкуються без
+**★ Варіант H (рекомендований), 3 модулі (52,5 мм).** STL: [`base_h.stl`](./hardware/enclosure/output/h/base_h.stl), [`cover_h.stl`](./hardware/enclosure/output/h/cover_h.stl), [`deck_h.stl`](./hardware/enclosure/output/h/deck_h.stl), [`buzzer_h.stl`](./hardware/enclosure/output/h/buzzer_h.stl), [`shutter_h.stl`](./hardware/enclosure/output/h/shutter_h.stl), [`latch_h.stl`](./hardware/enclosure/output/h/latch_h.stl); для редагування: [`enclosure_h.step`](./hardware/enclosure/output/h/enclosure_h.step).
+Основа й кришка — з **ASA**; підпори потрібні лише екрану (`deck`); гвинти вкручуються прямо в пластик. Таблиця друку й складання: [`docs/assembly-h.md`](./docs/assembly-h.md).
+Це перша версія: надрукуйте для проби й приміряйте деталі без мережі.
+
+Корпуси M і F друкуються без
 підтримок, з латунними вставками M3 (heat-set; без саморізів), кріпляться на
 DIN-рейку (TS35) і вписуються в профіль бокса (висота ≤ 90 мм, виступ
 45 мм). Вентиляційні щілини (2 мм з козирками) зверху й знизу —
@@ -577,12 +636,12 @@ DIN-рейку (TS35) і вписуються в профіль бокса (ви
 | Для редагування | [`enclosure_m.step`](./hardware/enclosure/output/m/enclosure_m.step), [`enclosure_m.FCStd`](./hardware/enclosure/output/m/enclosure_m.FCStd) | [`enclosure_f.step`](./hardware/enclosure/output/f/enclosure_f.step), [`enclosure_f.FCStd`](./hardware/enclosure/output/f/enclosure_f.FCStd) |
 | Складання | [`docs/assembly-m.md`](./docs/assembly-m.md), проводка [`docs/wiring-m.md`](./docs/wiring-m.md) | [`docs/assembly-f.md`](./docs/assembly-f.md) |
 
-3D-вигляд у браузері: [варіант F](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#f), [варіант M](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#m).
+3D-вигляд у браузері: [варіант H](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#h), [варіант F](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#f), [варіант M](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#m).
 
 > ⚠️ **Прийнятий тепловий ризик (M).** HLK-PM01 розрахований до +60 °C; при
 > розрахунковій +45 °C повітря в корпусі на 4 модулі ≈ 59 °C, тож запасу
 > майже немає (автор це прийняв). При +60 °C навколо (пряме сонце)
-> межі деяких деталей перевищуються в обох варіантах — затіняйте бокс.
+> межі деяких деталей перевищуються в усіх варіантах — затіняйте бокс.
 > Витриваліший MEAN WELL IRM-03-5 у нинішній корпус M не влазить.
 
 > ℹ️ У папці [`3d-print/legacy/`](./3d-print/legacy/) лежить **перший корпус-приклад «як
@@ -641,13 +700,14 @@ README (біофільтри, алгоритми керування насосо
 
 | Файл | Призначення |
 |------|-------------|
-| `pump_controller_m_uk.yaml` / `pump_controller_f_uk.yaml` | точки входу ESPHome для варіантів M і F, підказки українською (`substitutions` + `packages`) |
-| `pump_controller_m.yaml` / `pump_controller_f.yaml` | те саме, англійською |
+| `pump_controller_h_uk.yaml` / `pump_controller_m_uk.yaml` / `pump_controller_f_uk.yaml` | точки входу ESPHome для варіантів H, M і F, підказки українською (`substitutions` + `packages`) |
+| `pump_controller_h.yaml` / `pump_controller_m.yaml` / `pump_controller_f.yaml` | те саме, англійською |
 | `secrets.example.yaml` | шаблон для `secrets.yaml` (у `.gitignore`) |
 | `firmware/` | спільне ядро, плата ESP32-C3 і два пакети датчика струму (розділ 5.2) |
 | `legacy/esp8266/` | перші конфігурації ESP8266, без змін |
-| `hardware/` | друкована плата (`kicad/f/`), корпуси (`enclosure/output/`), 3D-вигляд (`3d-view/`); див. [`hardware/README.md`](./hardware/README.md) |
-| `docs/ordering.md` | що замовити для M і F, опції JLCPCB |
+| `hardware/` | друковані плати (`kicad/h/`, `kicad/f/`), корпуси (`enclosure/output/`), 3D-вигляд (`3d-view/`); див. [`hardware/README.md`](./hardware/README.md) |
+| `docs/ordering.md` | що замовити для H, M і F, опції плат |
+| `docs/assembly-h.md` | пайка, дроти, корпус і перевірка варіанта H |
 | `docs/assembly-m.md`, `docs/wiring-m.md` | складання і таблиця дротів варіанта M |
 | `docs/assembly-f.md` | перевірка, лак, корпус, перша прошивка варіанта F |
 | `docs/first-start.md` | обов'язковий перший запуск із лампою |

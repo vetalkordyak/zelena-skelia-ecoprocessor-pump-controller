@@ -1,0 +1,5 @@
+(footprint "Wire_pad" (version 20240108) (generator "pump_h") (layer "F.Cu") (attr through_hole)
+(property "Reference" "REF**" (at 0 -2 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))))
+(property "Value" "Wire_pad" (at 0 2 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))
+(pad "1" thru_hole circle (at 0 0) (size 2.6 2.6) (drill 1.5) (layers "*.Cu" "*.Mask"))
+(fp_rect (start -1.5 -1.5) (end 1.5 1.5) (stroke (width 0.15) (type solid)) (fill no) (layer "F.SilkS"))(fp_rect (start -1.6 -1.6) (end 1.6 1.6) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd")))

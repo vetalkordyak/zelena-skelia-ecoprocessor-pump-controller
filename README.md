@@ -16,34 +16,51 @@ septic systems — the same cyclic irrigation algorithm (ramp up → run → ram
 down → rest), multi-stage pump overload protection, and automatic restart
 after a fault.
 
-The project has two hardware variants with the same firmware core (the first ESP8266 build is kept as
-[legacy](#53-legacy-esp8266-wemos-d1-mini)):
+The project has three hardware variants with the same firmware core. **Start with H: it is the main and recommended one.** (The first ESP8266 build is kept as
+[legacy](#53-legacy-esp8266-wemos-d1-mini).)
 
 | Variant | What it is | Enclosure |
 |---------|------------|-----------|
+| ★ **H** — two boards + ready-made modules, **recommended** | two small boards you solder yourself (through-hole parts only) with a DMR-02 dimmer, ESP32-C3 SuperMini, ACS712-5A and M402.1-5V modules; all parts from one shop: [list with links](#1-components), assembly: [`docs/assembly-h.md`](./docs/assembly-h.md) | 3D-printed DIN case, **3 modules** (52.5 mm) |
 | **F** — printed circuit board | one PCB assembled by **JLCPCB** and snapped into two stacked boards (ESP32-C3-WROOM-02-H4, BL0942 metering, SMD triac T1635T-8G, power supply MEAN WELL IRM-03-5) | 3D-printed DIN case, **3 modules** (52.5 mm) |
 | **M** — ready-made modules | RobotDyn 8A dimmer with its heatsink, ESP32-C3 SuperMini, HLK-PM01 and ACS712-5A, connected with short wires | 3D-printed DIN case, **4 modules** (70 mm) |
 
-Both are designed for a utility box outdoors: design ambient **+45 °C** (box in the shade), worst case
+**Why H:** the case is as narrow as F, no factory assembly is needed, and the parts cost about 727 UAH in one shop. Choose F if you do not
+want to solder, M if you do not want to order any boards.
+
+All are designed for a utility box outdoors: design ambient **+45 °C** (box in the shade), worst case
 **+60 °C** (sun), with the limits listed in section 7.
 
 ## What's new
 
-- **New firmware for the ESP32-C3**: `pump_controller_f*.yaml` and `pump_controller_m*.yaml`.
+- **Variant H, now the recommended one**: two boards, case, firmware and a parts list with links.
+- **New firmware for the ESP32-C3**: `pump_controller_h*.yaml`, `pump_controller_f*.yaml` and `pump_controller_m*.yaml`.
 - **A printed circuit board (PCB)** for variant F, with the files for ordering it assembled.
-- **Two new 3D-printed DIN-rail cases**, one for each variant.
+- **Three new 3D-printed DIN-rail cases**, one for each variant.
 - The old ESP8266 firmware is kept in [`legacy/`](./legacy/esp8266/).
 
 > ⚠️ **Status: not built yet.** The new hardware is designed and checked on models, but it has **not been
 > built and tested yet**, and the new firmware has not run on real hardware. The author's running
-> installation uses the legacy version. If you build variant F or M, do the first start with a lamp
+> installation uses the legacy version. The H case is a first version for a trial print. If you build any variant, do the first start with a lamp
 > ([`docs/first-start.md`](./docs/first-start.md)) and only then connect the pump.
 
 ## 3D view and pictures
 
-### 🧊 Open in the browser: [printed circuit board (F)](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#f) · [ready-made modules (M)](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#m)
+### 🧊 Open in the browser: [★ H, case](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#h) · [★ H, boards and wires](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#hb) · [printed circuit board (F)](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#f) · [ready-made modules (M)](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#m)
 
 Nothing to install. Every picture below opens the 3D view of its variant.
+
+**★ Variant H: case**
+
+| closed | without the cover | exploded |
+|---|---|---|
+| [![Variant H: closed](./hardware/3d-view/img/h-closed.png)](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#h) | [![Variant H: without the cover](./hardware/3d-view/img/h-open.png)](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#h) | [![Variant H: exploded](./hardware/3d-view/img/h-explode.png)](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#h) |
+
+**★ Variant H: boards**
+
+| mains board | logic board | with the wires, in the case |
+|---|---|---|
+| [![Variant H: mains board](./hardware/kicad/h/renders/power-top.png)](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#hb) | [![Variant H: logic board](./hardware/kicad/h/renders/logic-top.png)](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#hb) | [![Variant H: with the wires, in the case](./hardware/3d-view/img/h-wires.png)](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#hb) |
 
 **Variant F: printed circuit board case**
 
@@ -161,6 +178,38 @@ This ESPHome firmware implements the same idea in an open way:
 
 ## 1. Components
 
+### ★ Variant H — two boards and ready-made modules (recommended, 3-module DIN case)
+
+Everything below is in one Ukrainian shop, **[arduino.ua](https://arduino.ua/)**. Prices and stock as of 2026-12-24, without delivery.
+
+| # | Part | Qty | Price, UAH | What for |
+|---|---|---|---|---|
+| 1 | [DMR-02 dimmer, 50×25 mm](https://arduino.ua/prod2958-dimmer-220v-dlya-arduino) | 1 | 169 | smooth pump power |
+| 2 | [ESP32-C3 SuperMini (sold as "ESP32-C3 Mini"), USB-C](https://arduino.ua/prod6618-esp32-c3-mini-type-c-wifi-2-4-ggc-802-11bgn-bluetooth-5) | 1 | 179 | controller, Wi-Fi |
+| 3 | [ACS712 5A module (GY-712)](https://arduino.ua/prod2259-datchik-toka-acs712-5a-gy-712) | 1 | 45 | pump current |
+| 4 | [Power supply M402.1-5V (or HLK-PM01)](https://arduino.ua/prod8100-blok-jivlennya-m402-1-5v-5v-3-5w-0-7a) | 1 | 111 | 230 V → 5 V, isolated |
+| 5 | [Heatsink 45×23×16 mm, TO-220](https://arduino.ua/prod7586-radiator-aluminivii-15-mm-chornii-dlya-tranzistoriv-to-220) | 1 | 21 | cools the dimmer triac |
+| 6 | [Active buzzer module, low level](https://arduino.ua/prod8130-modyl-z-dinamikom-aktivnii-buzzer-low-level) | 1 | 24 | fault signal |
+| 7 | [PC817 optocoupler, DIP-4](https://arduino.ua/prod623-optron-pc817-dip-4) | 2 | 8 | zero-cross detector |
+| 8 | [Terminal KF301-2P, 5 mm](https://arduino.ua/prod428-klemnik-podviinii-5mm-kf301-2p) | 1 | 5 | mains input |
+| 9 | [Fuse 5 A with leads](https://arduino.ua/prod6129-zapobijnik-sklyanii-5-0a-pid-paiky-1sht) | 1 | 3 | protection; take a few spares |
+| 10 | [Capacitor 100 µF 25 V](https://arduino.ua/prod6462-kondensator-elektrolitichnii-jccon-100mkf-25v-lowesr) | 1 | 5 | steady 5 V |
+| 11 | [Red LED, 3 mm](https://arduino.ua/prod5838-svitlodiod-3mm-chervonii) | 1 | 2 | status |
+| 12 | [10-wire ribbon cable, 20 cm](https://arduino.ua/prod561-shleif-10-pinovii-20sm) | 1 | 26 | joins the two boards |
+| 13 | [Resistor kit 0.25 W: 100 kΩ × 5, 10 kΩ × 3, 470 Ω × 1, 100 Ω × 1 are used](https://arduino.ua/prod6150-nabir-rezistoriv-0-25w-600sht-v-2) | 1 | 129 | skip it if you have these values |
+| | **Total** | | **727** | without the resistor kit: 598 |
+| 14 | [Thermal paste KPT-8](https://arduino.ua/prod2447-termopasta-kpt-8y-shpric-4-2g-2ml) | 1 | 37 | between the triac and the heatsink |
+| 15 | [Silicone thermal pad 0.5 mm, in two layers](https://arduino.ua/prod1717-silikonovaya-prokladka-pod-radiator-100x100x0-5mm) | 1 | 59 | between the heatsink and the plastic |
+| 16 | [Silicone wire 18AWG, red, 50 cm](https://arduino.ua/prod3578-kabel-18awg-v-silikonovoi-izolyacii-50sm-krasnii) | 1 | 18 | 230 V, L |
+| 17 | [Silicone wire 18AWG, blue, 50 cm](https://arduino.ua/prod7493-kabel-18awg-v-silikonovii-izolyacii-50sm-sinii) | 1 | 18 | 230 V, N |
+
+You also need:
+
+- **two boards**, made from the Gerber archives; PCBWay asked **$5 for 5 pcs** of each on 2026-12-24, without delivery: [`docs/ordering.md`](./docs/ordering.md#variant-h-two-boards-and-ready-made-modules);
+- 6 short thin wires (leftovers of the ribbon will do), 2 cable ties, M3 screws (sizes in [`docs/assembly-h.md`](./docs/assembly-h.md));
+- **varistor 14D431K**: arduino.ua does not have it; the controller works without it and it can be soldered in later;
+- the pump (AC, single-phase, ~220 V, up to ~300 W).
+
 ### Variant M — ready-made modules (4-module DIN case)
 
 | # | Component | Purpose | Purchase link |
@@ -191,7 +240,10 @@ assembled board yourself; the author does not sell or order them.
 
 Step-by-step wiring of variant M (every wire: from, to, cross-section, length,
 ferrule/solder) is in [`docs/wiring-m.md`](./docs/wiring-m.md).
-Variant F is wired on the PCB.
+Variant F is wired on the PCB. Variant H: [`docs/assembly-h.md`](./docs/assembly-h.md), section 3.
+
+The diagrams below show M and F. **H differs:** the ACS712 is in the L wire **before** the dimmer (the current is the same), the zero cross
+is detected on the mains board by two PC817, and the dimmer is powered from 5 V.
 
 ### 2.1 220V power circuit (mains → dimmer → current sensor → pump)
 
@@ -233,14 +285,14 @@ the 1 mΩ shunt of the BL0942 in the pump's N line.
               └───────────────────────────────────────────┘
 ```
 
-A fuse **T5 A** (5×20) sits in the mains input of both variants.
+A fuse **T5 A** (5×20) sits in the mains input of M and F; H has a 5 A fuse soldered to the mains board.
 
 ### 2.2 Control signals → ESP32-C3
 
 ```
   GATE (to the triac / dimmer)  ◄───────────  GPIO10
   ZERO-CROSS (from dimmer / ZC) ───────────►  GPIO3
-  M: ACS712 OUT via 10k/12k     ───────────►  GPIO1 (ADC)
+  M: ACS712 OUT via 10k/12k     ───────────►  GPIO1 (ADC)      (H: 10k/10k)
   F: BL0942 UART (optocouplers) RX ◄─ GPIO20,  TX ─► GPIO21
   LED indicator                 ◄───────────  GPIO8 (active LOW)
 ```
@@ -262,7 +314,7 @@ separately in series with L, see 2.1):
 the board's 3.3 V rail. The BL0942 "hot" side is powered from the mains by a
 capacitor dropper and talks to the ESP through two optocouplers.
 
-**ESP32-C3 pin map (per `firmware/board_esp32c3.yaml`, the same for M and F):**
+**ESP32-C3 pin map (per `firmware/board_esp32c3.yaml`, the same for all variants; H uses GPIO10, 3, 1, 8 and 4):**
 
 | Pin | Function | M | F |
 |-----|----------|---|---|
@@ -277,7 +329,7 @@ capacitor dropper and talks to the ESP through two optocouplers.
 | `5V`, `GND` | power | HLK-PM01 output (shared with ACS712 VCC/GND) | IRM-03-5 |
 
 > ⚠️ **RobotDyn VCC — only from 3V3.** The Z-C output is pulled up to the
-> module's VCC, and ESP32-C3 pins are **not 5 V tolerant**. Measure Z-C
+> module's VCC, and ESP32-C3 pins are **not 5 V tolerant**. (This is about M. In H the dimmer runs from 5 V because its M2 output is not connected.) Measure Z-C
 > (≤ 3.3 V) before connecting GPIO3 — see [`docs/first-start.md`](./docs/first-start.md).
 
 > ⚠️ **Electric shock hazard.** The dimmer, the current sensor (in series with
@@ -404,7 +456,7 @@ irrigation).
 
 ### Fault protection
 
-If the dimmer is active (`level ≥ 5%`) and the current sensor (`pump_current`: ACS712 in M, BL0942 in F)
+If the dimmer is active (`level ≥ 5%`) and the current sensor (`pump_current`: ACS712 in H and M, BL0942 in F)
 sees no current for more than **Fault: Detection Time** seconds — the
 system treats this as a fault (overload / rotor jam), shuts the pump
 off, waits **Fault: Retry Delay** seconds, and tries to start again. The
@@ -414,10 +466,10 @@ function can be disabled via the **Fault Detection: Enabled** switch.
 ### Current measurement (RMS)
 
 Because of the dimmer's phase-cut, the pump current is not a smooth sine wave
-but a series of short pulses. Both variants give the same sensor
+but a series of short pulses. All variants give the same sensor
 `pump_current` (A) to the fault logic:
 
-- **M** — the ACS712 signal is read by the ADC (GPIO1) and `ct_clamp` computes
+- **H, M** — the ACS712 signal is read by the ADC (GPIO1) and `ct_clamp` computes
   the AC RMS over a **200 ms** window (10 whole mains periods), so the phase-cut
   averages out wherever the sampling starts; the DC offset (≈ 2.5 V) is removed
   by `ct_clamp` itself;
@@ -505,6 +557,7 @@ Settings are grouped on the device's page:
 3. First flash — via USB-C (native USB, no extra adapter), **only with the
    mains plug out**:
    ```bash
+   .venv-esphome/bin/esphome run pump_controller_h.yaml   # variant H (recommended)
    .venv-esphome/bin/esphome run pump_controller_m.yaml   # variant M
    .venv-esphome/bin/esphome run pump_controller_f.yaml   # variant F
    ```
@@ -521,17 +574,18 @@ Settings are grouped on the device's page:
 
 | File | Purpose |
 |------|---------|
-| `pump_controller_{m,f}.yaml`, `pump_controller_{m,f}_uk.yaml` | entry points: `substitutions` + `packages` only (EN / UA web-UI hints) |
+| `pump_controller_{h,m,f}.yaml`, `pump_controller_{h,m,f}_uk.yaml` | entry points: `substitutions` + `packages` only (EN / UA web-UI hints) |
 | `firmware/core.yaml`, `firmware/core_uk.yaml` | the pump logic (modes P1/P2/P3, ramps, fault protection, web UI) — ported unchanged from the legacy build |
 | `firmware/board_esp32c3.yaml` | ESP32-C3, esp-idf, logger on the native USB, `wifi.output_power: 10dB`, LED GPIO8, `ac_dimmer` gate GPIO10 / zero-cross GPIO3, `method: leading_pulse` |
-| `firmware/zero_cross_f.yaml` | **F**: `method: leading` + `zero_cross_interrupt_type: RISING` |
-| `firmware/buzzer.yaml`, `firmware/buzzer_uk.yaml` | buzzer on GPIO4: on a fault a double beep every 2 s for one minute, then once every 10 min; "Buzzer" switch. On in **F**, commented out in **M** |
-| `firmware/current_acs712.yaml` | **M**: ACS712 on GPIO1 → sensor `pump_current` |
+| `firmware/variant_h.yaml` | **H**: ACS712 divider 10k/10k, active buzzer module (sounds at a low level) |
+| `firmware/zero_cross_f.yaml` | **H, F**: `method: leading` + `zero_cross_interrupt_type: RISING` |
+| `firmware/buzzer.yaml`, `firmware/buzzer_uk.yaml` | buzzer on GPIO4: on a fault a double beep every 2 s for one minute, then once every 10 min; "Buzzer" switch. On in **H** and **F**, commented out in **M** |
+| `firmware/current_acs712.yaml` | **H, M**: ACS712 on GPIO1 → sensor `pump_current` |
 | `firmware/current_bl0942.yaml` | **F**: BL0942 over UART GPIO20/GPIO21 → sensor `pump_current` (+ voltage, power, energy, frequency) |
 
 **M** keeps the `leading_pulse` method of the legacy build with the same RobotDyn module.
-**F** uses `leading` together with the `RISING` zero-cross edge; the two belong together.
-Neither has been confirmed on real hardware yet.
+**H** and **F** use `leading` together with the `RISING` zero-cross edge; the two belong together.
+None has been confirmed on real hardware yet.
 
 ### 5.3 Legacy: ESP8266 (Wemos D1 mini)
 
@@ -548,17 +602,17 @@ Wemos D1 mini and ACS712 from the HLK-5M05 5 V.
 
 - **Mains 230 V / 50 Hz.** All 220V wiring work must be done only by a
   qualified person with the power off, through a circuit breaker and **RCD
-  (30 mA)**. In both variants the dimmer/triac side is at mains potential.
+  (30 mA)**. In all variants the dimmer/triac side is at mains potential.
 - **Lamp first.** The first power-up of a new unit — with an incandescent
   lamp (60–100 W) as the load, ideally through an extension with a 6 A
   breaker and an RCD ([`docs/first-start.md`](./docs/first-start.md)).
   Only then the pump.
-- **Before the first power-up of both variants:** continuity check and an
+- **Before the first power-up of any variant:** continuity check and an
   insulation test (megohmmeter, 500 V DC) mains ↔ low-voltage, plug out
-  ([`docs/assembly-m.md`](./docs/assembly-m.md), [`docs/assembly-f.md`](./docs/assembly-f.md)).
+  ([`docs/assembly-h.md`](./docs/assembly-h.md), [`docs/assembly-m.md`](./docs/assembly-m.md), [`docs/assembly-f.md`](./docs/assembly-f.md)).
 - **USB rule:** flash over USB only with the mains plug out; the USB cable is
   disconnected while mains is on (logs and updates over Wi-Fi).
-- Fuse **T5 A** is in the mains input of both variants; the pump's inrush
+- A 5 A fuse is in the mains input of all variants (**T5 A** in M and F); the pump's inrush
   current is several times the nominal — measure it before the final choice.
 - The enclosure is printed from **ASA** and **PETG** (which part from which: section 7; PLA softens at ~55–60 °C) and must
   keep its vent slots open; the design ambient is +45 °C, +60 °C is a
@@ -571,7 +625,11 @@ Wemos D1 mini and ACS712 from the HLK-5M05 5 V.
 
 ## 7. Enclosure (3D printing)
 
-Both enclosures are printed
+**★ Variant H (recommended), 3 modules (52.5 mm).** STL: [`base_h.stl`](./hardware/enclosure/output/h/base_h.stl), [`cover_h.stl`](./hardware/enclosure/output/h/cover_h.stl), [`deck_h.stl`](./hardware/enclosure/output/h/deck_h.stl), [`buzzer_h.stl`](./hardware/enclosure/output/h/buzzer_h.stl), [`shutter_h.stl`](./hardware/enclosure/output/h/shutter_h.stl), [`latch_h.stl`](./hardware/enclosure/output/h/latch_h.stl); to edit: [`enclosure_h.step`](./hardware/enclosure/output/h/enclosure_h.step).
+Base and cover from **ASA**; only the deck needs supports; screws go straight into the plastic. Print table and assembly: [`docs/assembly-h.md`](./docs/assembly-h.md).
+This is a first version: print it as a trial and fit the parts without mains.
+
+The M and F enclosures are printed
 without supports with heat-set brass M3 inserts (no self-tapping screws), clip
 onto a DIN rail (TS35) and fit the utility box profile (height ≤ 90 mm, 45 mm
 front step). Vent slots (2 mm with louvres) at the top and bottom are
@@ -588,12 +646,12 @@ and cover from ASA). Variant M: base, wall, tray and cover from **ASA**; latch a
 | To edit | [`enclosure_m.step`](./hardware/enclosure/output/m/enclosure_m.step), [`enclosure_m.FCStd`](./hardware/enclosure/output/m/enclosure_m.FCStd) | [`enclosure_f.step`](./hardware/enclosure/output/f/enclosure_f.step), [`enclosure_f.FCStd`](./hardware/enclosure/output/f/enclosure_f.FCStd) |
 | Assembly | [`docs/assembly-m.md`](./docs/assembly-m.md), wiring [`docs/wiring-m.md`](./docs/wiring-m.md) | [`docs/assembly-f.md`](./docs/assembly-f.md) |
 
-3D view in the browser: [variant F](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#f), [variant M](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#m).
+3D view in the browser: [variant H](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#h), [variant F](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#f), [variant M](https://vetalkordyak.github.io/zelena-skelia-ecoprocessor-pump-controller/hardware/3d-view/viewer.html#m).
 
 > ⚠️ **Accepted thermal risk (M).** The HLK-PM01 is rated to +60 °C; with the
 > design ambient +45 °C the air in the 4-module case is ≈ 59 °C, so there is almost no
 > margin (accepted by the author). At +60 °C ambient (direct
-> sun) the limits of some parts are exceeded in both variants — shade the box.
+> sun) the limits of some parts are exceeded in all variants — shade the box.
 > The cooler-running MEAN WELL IRM-03-5 does not fit the current M case.
 
 > ℹ️ The [`3d-print/legacy/`](./3d-print/legacy/) folder contains the **first, "as is"
@@ -654,13 +712,14 @@ substitute for the work of a qualified electrician.
 
 | File | Purpose |
 |------|---------|
-| `pump_controller_m.yaml` / `pump_controller_f.yaml` | ESPHome entry points for variants M and F, English web-UI hints (`substitutions` + `packages`) |
-| `pump_controller_m_uk.yaml` / `pump_controller_f_uk.yaml` | the same, Ukrainian |
+| `pump_controller_h.yaml` / `pump_controller_m.yaml` / `pump_controller_f.yaml` | ESPHome entry points for variants H, M and F, English web-UI hints (`substitutions` + `packages`) |
+| `pump_controller_h_uk.yaml` / `pump_controller_m_uk.yaml` / `pump_controller_f_uk.yaml` | the same, Ukrainian |
 | `secrets.example.yaml` | template for `secrets.yaml` (git-ignored) |
 | `firmware/` | the shared core, the ESP32-C3 board and the two current-sensor packages (section 5.2) |
 | `legacy/esp8266/` | the first ESP8266 configs, unchanged |
-| `hardware/` | printed circuit board (`kicad/f/`), enclosures (`enclosure/output/`), 3D view (`3d-view/`); see [`hardware/README.md`](./hardware/README.md) |
-| `docs/ordering.md` | what to order for M and F, JLCPCB options |
+| `hardware/` | boards (`kicad/h/`, `kicad/f/`), enclosures (`enclosure/output/`), 3D view (`3d-view/`); see [`hardware/README.md`](./hardware/README.md) |
+| `docs/ordering.md` | what to order for H, M and F, board options |
+| `docs/assembly-h.md` | soldering, wires, case and checks of variant H |
 | `docs/assembly-m.md`, `docs/wiring-m.md` | assembly and the wire table of variant M |
 | `docs/assembly-f.md` | check, varnish, enclosure, first flash of variant F |
 | `docs/first-start.md` | the mandatory first start with a lamp |

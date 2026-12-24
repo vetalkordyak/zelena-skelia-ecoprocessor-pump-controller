@@ -1,0 +1,16 @@
+# Drainage pump controller, ESP32-C3, variant H - hybrid: two boards + ready-made modules (SuperMini, DMR-02 dimmer, ACS712), 3-module DIN case.
+# Not tested on hardware yet. Secrets: cp secrets.example.yaml secrets.yaml
+# Build: esphome run pump_controller_h_uk.yaml
+# Before the first run with the pump: docs/first-start.md
+substitutions:
+  name: pump-controller
+  friendly_name: "Drainage Pump"
+  log_level: INFO          # DEBUG for docs/first-start.md
+
+packages:
+  core: !include firmware/core_uk.yaml
+  board: !include firmware/board_esp32c3.yaml
+  current: !include firmware/current_acs712.yaml
+  zero_cross: !include firmware/zero_cross_f.yaml
+  buzzer: !include firmware/buzzer_uk.yaml
+  variant_h: !include firmware/variant_h.yaml

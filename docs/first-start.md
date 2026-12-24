@@ -4,8 +4,8 @@
 
 ## English
 
-This guide is for both variants: M (ready-made modules) and F (printed circuit board, PCB). First finish the assembly and the insulation
-test: [`assembly-m.md`](./assembly-m.md) or [`assembly-f.md`](./assembly-f.md).
+This guide is for all variants: H (two boards and modules), M (ready-made modules) and F (printed circuit board, PCB). First finish the assembly and the insulation
+test: [`assembly-h.md`](./assembly-h.md), [`assembly-m.md`](./assembly-m.md) or [`assembly-f.md`](./assembly-f.md).
 
 > **Danger: 230 V.** Terminals, dimmer, heatsink and the power part of the PCB are live. Touch nothing while the
 > plug is in the socket. Change wiring only with the plug out.
@@ -15,6 +15,7 @@ test: [`assembly-m.md`](./assembly-m.md) or [`assembly-f.md`](./assembly-f.md).
 
 **This firmware has not yet been proven on real hardware.** Do the steps in order and do not go on if one fails.
 Connect the pump only after steps 1–5.
+**H:** the case has no USB opening, so do steps 1 and 2 before you close the boards in the case.
 
 You need:
 
@@ -29,17 +30,18 @@ You need:
 2. Connect USB-C and run the command for your variant, then choose the USB port:
 
    ```sh
+   .venv-esphome/bin/esphome run pump_controller_h.yaml   # variant H
    .venv-esphome/bin/esphome run pump_controller_m.yaml   # variant M
    .venv-esphome/bin/esphome run pump_controller_f.yaml   # variant F
    ```
 
-   No USB port? M: hold BOOT ("B"), press RESET ("R"), release BOOT. F: unplug USB, open the case, hold BOOT, plug in USB, release BOOT.
+   No USB port? H, M: hold BOOT ("B"), press RESET ("R"), release BOOT. F: unplug USB, open the case, hold BOOT, plug in USB, release BOOT.
 3. Check the log. Wi-Fi must connect, and there must be no `Failed to create GPTimer` line.
 
    | Variant | Pins | Method | Zero-cross edge |
    |---|---|---|---|
    | M | `GPIO10`, `GPIO3` | `Method: leading_pulse` | `Interrupt Type: falling` |
-   | F | `GPIO10`, `GPIO3` | `Method: leading` | `Interrupt Type: rising` |
+   | H, F | `GPIO10`, `GPIO3` | `Method: leading` | `Interrupt Type: rising` |
 
    Anything else means the wrong file was flashed: do not go on.
 4. **M only, before GPIO3 is connected:** with USB power only, measure Z-C against GND. It must be **≤ 3.3 V**.
@@ -67,7 +69,7 @@ USB power only, mains plug out. Open `http://<IP>/` (the IP address is in the lo
    - 100 %: "Operating Mode" = `P3 Constant`.
 4. Brightness must rise with the level, without flicker or controller restarts. Turn "Pump: Enabled" off: the lamp goes completely dark.
 
-### 4. Compare 25 % and 100 % (required for M and F)
+### 4. Compare 25 % and 100 % (required for all variants)
 
 **25 % must be clearly dimmer than 100 %.** If they look the same, the pump would run at almost full power at any setting:
 **do not connect the pump**. Turn mains off and see "Lamp at full brightness at any level" below.
@@ -95,6 +97,7 @@ Do not change the method for M to `leading`: it gives almost full power at any l
 
 - **M (required):** run the pump at 100 % for at least 1 hour with thermocouples on the plastic. The limit is **88 °C** after correction for the
   surroundings. Follow [`assembly-m.md`](./assembly-m.md), section 7, step 5.
+- **H:** after 30 minutes in P3, turn mains off and check that no plastic near the heatsink has softened. If it has, do not use the controller.
 - **F:** after 30 minutes in P3, measure the case above the triac with an infrared thermometer, **not by hand**. If it is more than about
   **35 °C above the room temperature**, turn the controller off and do not use it until you find the cause.
 
@@ -103,7 +106,7 @@ When everything is fine, set `log_level: INFO` again and update over Wi-Fi: run 
 ### Troubleshooting
 
 Turn mains off before touching any wire. After each firmware change, repeat steps 3 and 4 with the lamp. The dimmer settings are in
-`firmware/board_esp32c3.yaml` (M) and `firmware/zero_cross_f.yaml` (F).
+`firmware/board_esp32c3.yaml` (M) and `firmware/zero_cross_f.yaml` (H, F). For H follow the F advice about the method.
 
 | Problem | What to do |
 |---|---|
@@ -111,15 +114,15 @@ Turn mains off before touching any wire. After each firmware change, repeat step
 | Lamp does not light | Check Z-C → GPIO3 and GPIO10 → PSM (M) or the soldering (F). Look for `Failed to create GPTimer` in the log. F: try `method: leading_pulse` and leave `RISING` |
 | Flicker at all levels | In this order: F: `method: leading_pulse`, leave `RISING`; both: `init_with_half_cycle: false`; M: `zero_cross_interrupt_type: RISING` |
 | Flicker only at 25 % or below | Raise `min_power` to `0.1`–`0.2` |
-| Current differs from the clamp meter by a constant ratio | M: new `multiply` = 9.91 × meter / reading, in `firmware/current_acs712.yaml`. F: adjust `current_reference` or `voltage_reference` in `firmware/current_bl0942.yaml` |
+| Current differs from the clamp meter by a constant ratio | H: new `multiply` = 1.0909 × meter / reading, in `firmware/variant_h.yaml`. M: new `multiply` = 9.91 × meter / reading, in `firmware/current_acs712.yaml`. F: adjust `current_reference` or `voltage_reference` in `firmware/current_bl0942.yaml` |
 | Weak Wi-Fi (worse than −75 dBm) or reconnects | Try `output_power: 8.5dB` or `12dB` in `firmware/board_esp32c3.yaml`, or move the controller. More power is not always better |
 | Restarts or `Guru Meditation` in the log | Do not connect the pump. Try `framework: type: arduino` in `firmware/board_esp32c3.yaml` |
 | Nothing helps (M only) | Use the older ESP8266 firmware on a Wemos D1 mini: [`legacy/esp8266/`](../legacy/esp8266/README.md) |
 
 ## Українська
 
-Ця інструкція — для обох варіантів: M (готові модулі) і F (друкована плата). Спершу завершіть складання й перевірку
-ізоляції: [`assembly-m.md`](./assembly-m.md) або [`assembly-f.md`](./assembly-f.md).
+Ця інструкція — для всіх варіантів: H (дві плати й модулі), M (готові модулі) і F (друкована плата). Спершу завершіть складання й перевірку
+ізоляції: [`assembly-h.md`](./assembly-h.md), [`assembly-m.md`](./assembly-m.md) або [`assembly-f.md`](./assembly-f.md).
 
 > **Небезпечно: 230 В.** Клеми, димер, радіатор і силова частина друкованої плати — під напругою мережі. Не торкайтеся
 > нічого, поки вилка в розетці. Проводку змінюйте лише при вийнятій вилці.
@@ -129,6 +132,7 @@ Turn mains off before touching any wire. After each firmware change, repeat step
 
 **Цю прошивку ще не перевірено на справжньому залізі.** Виконуйте кроки по черзі й не йдіть далі, якщо крок не вдався.
 Насос під'єднуйте лише після кроків 1–5.
+**H:** у корпусі немає отвору під USB, тож кроки 1 і 2 зробіть до того, як закриєте плати в корпусі.
 
 Потрібно:
 
@@ -143,17 +147,18 @@ Turn mains off before touching any wire. After each firmware change, repeat step
 2. Під'єднайте USB-C, виконайте команду для свого варіанта й виберіть USB-порт:
 
    ```sh
+   .venv-esphome/bin/esphome run pump_controller_h_uk.yaml   # варіант H
    .venv-esphome/bin/esphome run pump_controller_m_uk.yaml   # варіант M
    .venv-esphome/bin/esphome run pump_controller_f_uk.yaml   # варіант F
    ```
 
-   Немає USB-порту? M: тримайте BOOT («B»), натисніть RESET («R»), відпустіть BOOT. F: від'єднайте USB, відкрийте корпус, тримайте BOOT, під'єднайте USB, відпустіть BOOT.
+   Немає USB-порту? H, M: тримайте BOOT («B»), натисніть RESET («R»), відпустіть BOOT. F: від'єднайте USB, відкрийте корпус, тримайте BOOT, під'єднайте USB, відпустіть BOOT.
 3. Перегляньте логи. Wi-Fi має під'єднатися, рядка `Failed to create GPTimer` бути не повинно.
 
    | Варіант | Піни | Метод | Фронт детектора нуля |
    |---|---|---|---|
    | M | `GPIO10`, `GPIO3` | `Method: leading_pulse` | `Interrupt Type: falling` |
-   | F | `GPIO10`, `GPIO3` | `Method: leading` | `Interrupt Type: rising` |
+   | H, F | `GPIO10`, `GPIO3` | `Method: leading` | `Interrupt Type: rising` |
 
    Якщо інакше — прошито не той файл: далі не йдіть.
 4. **Лише M, до під'єднання GPIO3:** з живленням лише від USB виміряйте Z-C відносно GND. Має бути **≤ 3,3 В**.
@@ -181,7 +186,7 @@ Turn mains off before touching any wire. After each firmware change, repeat step
    - 100 %: «Operating Mode» = `P3 Constant`.
 4. Яскравість має зростати з рівнем, без мерехтіння й перезапусків контролера. Вимкніть «Pump: Enabled»: лампа гасне повністю.
 
-### 4. Порівняйте 25 % і 100 % (обов'язково для M і F)
+### 4. Порівняйте 25 % і 100 % (обов'язково для всіх варіантів)
 
 **На 25 % лампа має світити помітно слабше, ніж на 100 %.** Якщо різниці немає, насос працював би майже на повну за будь-якого налаштування:
 **насос не під'єднуйте**. Вимкніть мережу й дивіться «Лампа світить на повну на будь-якому рівні» нижче.
@@ -209,6 +214,7 @@ Turn mains off before touching any wire. After each firmware change, repeat step
 
 - **M (обов'язково):** насос працює на 100 % щонайменше 1 годину, термопари — на пластику. Межа — **88 °C** з поправкою на
   температуру довкола. Робіть за [`assembly-m.md`](./assembly-m.md), розділ 7, пункт 5.
+- **H:** після 30 хвилин у P3 вимкніть мережу й перевірте, що пластик біля радіатора не розм'як. Якщо розм'як, контролером не користуйтеся.
 - **F:** після 30 хвилин у P3 виміряйте пірометром, **не рукою**, корпус над симістором. Якщо він гарячіший за повітря в кімнаті більш як на
   **35 °C** (приблизно), вимкніть контролер і не користуйтеся ним, доки не знайдете причину.
 
@@ -217,7 +223,7 @@ Turn mains off before touching any wire. After each firmware change, repeat step
 ### Якщо щось не так
 
 Перш ніж торкатися дротів, вимкніть мережу. Після кожної зміни прошивки повторіть кроки 3 і 4 з лампою. Налаштування димера — у
-`firmware/board_esp32c3.yaml` (M) і `firmware/zero_cross_f.yaml` (F).
+`firmware/board_esp32c3.yaml` (M) і `firmware/zero_cross_f.yaml` (H, F). Для H поради щодо методу ті самі, що для F.
 
 | Проблема | Що робити |
 |---|---|
@@ -225,7 +231,7 @@ Turn mains off before touching any wire. After each firmware change, repeat step
 | Лампа не світиться | Перевірте Z-C → GPIO3 і GPIO10 → PSM (M) або пайку (F). Пошукайте в логах `Failed to create GPTimer`. F: спробуйте `method: leading_pulse`, `RISING` лишіть |
 | Мерехтить на всіх рівнях | По черзі: F — `method: leading_pulse`, `RISING` лишіть; обидва — `init_with_half_cycle: false`; M — `zero_cross_interrupt_type: RISING` |
 | Мерехтить лише на 25 % і нижче | Підніміть `min_power` до `0.1`–`0.2` |
-| Струм відрізняється від кліщів у сталу кількість разів | M: новий `multiply` = 9,91 × кліщі / показ, у `firmware/current_acs712.yaml`. F: підправте `current_reference` або `voltage_reference` у `firmware/current_bl0942.yaml` |
+| Струм відрізняється від кліщів у сталу кількість разів | H: новий `multiply` = 1,0909 × кліщі / показ, у `firmware/variant_h.yaml`. M: новий `multiply` = 9,91 × кліщі / показ, у `firmware/current_acs712.yaml`. F: підправте `current_reference` або `voltage_reference` у `firmware/current_bl0942.yaml` |
 | Слабкий Wi-Fi (гірше за −75 дБм) або перепідключення | Спробуйте `output_power: 8.5dB` чи `12dB` у `firmware/board_esp32c3.yaml` або перемістіть контролер. Більша потужність не завжди краща |
 | Перезапуски або `Guru Meditation` у логах | Насос не під'єднуйте. Спробуйте `framework: type: arduino` у `firmware/board_esp32c3.yaml` |
 | Нічого не допомогло (лише M) | Старіша прошивка ESP8266 на Wemos D1 mini: [`legacy/esp8266/`](../legacy/esp8266/README.md) |
