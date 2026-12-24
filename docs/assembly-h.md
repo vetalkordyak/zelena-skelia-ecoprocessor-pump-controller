@@ -73,7 +73,7 @@ The resistors have no numbers on the boards. Look at the part side, turned as in
 | logic board **VCC, IO, GND** | buzzer VCC, I/O, GND | thin |
 
 - **Do not connect M2 of the dimmer:** it reports only every second zero cross; the board has its own detector.
-- The pump goes to the **output terminals of the dimmer**. The mains cable goes straight into the green terminal on the mains board.
+- The pump goes to the **output terminals of the dimmer**. The mains wires go **from above**, straight into the green terminal on the mains board.
 - **The case has no earth terminal.** Join the earth wires (PE) of the mains cable and the pump in the DIN box, past the controller.
 
 ### 4. Case
@@ -97,15 +97,18 @@ One more M3 for the heatsink.
 1. **Flash the SuperMini over USB first** ([`first-start.md`](./first-start.md), steps 1 and 2): the case has no USB opening on purpose. Later updates go over Wi-Fi.
 2. Shorten the soldered leads on the back of the dimmer to 1.8 mm.
 3. Insert the rail latch from the rail side and slide it down.
-4. Mains board: tilt it, put in the front edge (with the ACS712), then lower the back edge until both clips snap.
+4. Put a cable tie (up to 2.5 mm wide) through the two slots in the top wall, between the mains holes: it will not go in later.
+   Mains board: tilt it, put in the front edge (with the ACS712), then lower the back edge until both clips snap.
 5. Snap the buzzer into its holder and fasten the holder to the front wall with two screws.
 6. Fix the heatsink to the triac with **thermal paste**. Put 1 mm silicone thermal pad strips between the heatsink and the plastic ribs (2 on the base, 2 on the cover):
    metal must not touch plastic. Lower the dimmer into its two grooves.
-7. Bring the mains wires through the holes into the terminal: **L lower, N upper**. Tighten and fix with a cable tie. The logic board is still folded away: it covers the L screw.
-8. Put in the screen, legs on the mains board.
-9. Bring the pump wires in from below, tighten the dimmer terminals through the front window, fix with a cable tie and lower the shutter.
-10. Fold the ribbon in front of the screen, away from the power supply and the heatsink. Lower the logic board, parts down.
-11. Close the cover: its wall goes between the heatsink and the logic board. Check that the ribbon is not trapped.
+7. Put in the screen, legs on the mains board.
+8. Bring the pump wires in from below, tighten the dimmer terminals through the front window, fix with a cable tie and lower the shutter.
+9. Fold the ribbon in front of the screen, away from the power supply and the heatsink. Lower the logic board, parts down.
+10. Close the cover: its wall goes between the heatsink and the logic board. Check that the ribbon is not trapped.
+11. **Mains wires, with the case closed:** put them in from above, **L at the front, N at the back** (marked on the top). Tighten both screws with a thin screwdriver
+    (shaft up to 3 mm) through the two holes in the cover, pull on each wire, tighten the cable tie. Only then put the controller on the rail: the next device hides these holes.
+    To disconnect mains later, turn the breaker off, take the controller off the rail and use the same holes.
 
 **Never switch on without the shutter or the cover.**
 
@@ -188,7 +191,7 @@ Keep the box in the shade and the slots open. The M402.1-5V is rated up to **+60
 | плата логіки, **VCC, IO, GND** | VCC, I/O, GND бузера | тонкі |
 
 - **M2 димера не під'єднуйте:** він показує лише кожен другий нуль мережі; на платі є свій детектор.
-- Насос іде у **вихідні клеми димера**. Кабель мережі — прямо в зелену клему на платі 230 В.
+- Насос іде у **вихідні клеми димера**. Дроти мережі заходять **зверху**, прямо в зелену клему на платі 230 В.
 - **Клеми заземлення в корпусі немає.** Дроти заземлення (PE) мережі й насоса з'єднайте в DIN-боксі, повз контролер.
 
 ### 4. Корпус
@@ -212,15 +215,18 @@ Keep the box in the shade and the slots open. The M402.1-5V is rated up to **+60
 1. **Спершу прошийте SuperMini по USB** ([`first-start.md`](./first-start.md), кроки 1 і 2): отвору під USB в корпусі немає навмисно. Наступні оновлення — по Wi-Fi.
 2. Паяні виводи на звороті димера вкоротіть до 1,8 мм.
 3. Вставте защіпку рейки з боку рейки й посуньте вниз.
-4. Плата 230 В: нахиліть, заведіть передній край (з ACS712), тоді опустіть задній до клацання двох защіпок.
+4. Протягніть стяжку (до 2,5 мм завширшки) крізь два прорізи у верхній стінці, між отворами мережі: потім її не заведете.
+   Плата 230 В: нахиліть, заведіть передній край (з ACS712), тоді опустіть задній до клацання двох защіпок.
 5. Бузер защепніть у тримач, тримач прикрутіть до передньої стінки двома гвинтами.
 6. Радіатор прикрутіть до симістора на **термопасту**. Між радіатором і пластиковими ребрами покладіть смужки термопрокладки 1 мм (2 на основі, 2 на кришці):
    метал не має торкатися пластику. Опустіть димер у два пази.
-7. Заведіть дроти мережі крізь отвори в клему: **L нижній, N верхній**. Затягніть і закріпіть стяжкою. Плата логіки ще відкинута: вона закриває гвинт L.
-8. Поставте екран ніжками на плату 230 В.
-9. Дроти насоса заведіть знизу, затягніть клеми димера крізь вікно спереду, закріпіть стяжкою й опустіть заслінку.
-10. Шлейф складіть перед екраном, подалі від блока живлення й радіатора. Опустіть плату логіки деталями вниз.
-11. Закрийте кришку: її стінка стає між радіатором і платою логіки. Перевірте, що шлейф не затиснуло.
+7. Поставте екран ніжками на плату 230 В.
+8. Дроти насоса заведіть знизу, затягніть клеми димера крізь вікно спереду, закріпіть стяжкою й опустіть заслінку.
+9. Шлейф складіть перед екраном, подалі від блока живлення й радіатора. Опустіть плату логіки деталями вниз.
+10. Закрийте кришку: її стінка стає між радіатором і платою логіки. Перевірте, що шлейф не затиснуло.
+11. **Дроти мережі — при закритому корпусі:** заведіть їх зверху, **L спереду, N ззаду** (підписано на верхній стінці). Затягніть обидва гвинти тонкою викруткою
+    (стрижень до 3 мм) крізь два отвори в кришці, посмикайте кожен дріт, затягніть стяжку. Лише тоді ставте контролер на рейку: сусідній пристрій закриє ці отвори.
+    Щоб від'єднати мережу пізніше, вимкніть автомат, зніміть контролер з рейки й скористайтеся тими самими отворами.
 
 **Без заслінки або кришки не вмикайте.**
 
