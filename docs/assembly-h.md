@@ -47,7 +47,7 @@ The resistors have no numbers on the boards. Look at the part side, turned as in
 2. **ACS712:** remove its screw terminal. Solder two stiff copper wires (at least 0.75 mm²) in its place and put them through the two long slots. The three pins go down
    into GND, OUT, 5V.
 3. Solder the SuperMini on its pins and the power supply. Check every polarity again.
-4. **Varistor 14D431K** (place RV1) protects from voltage surges. The controller works without it; you can solder it in later.
+4. **[Varistor 14D431K](https://www.aliexpress.com/item/1005006584905486.html)** (place RV1) protects from voltage surges. The controller works without it; you can solder it in later.
 
 ### 3. Wires
 
@@ -162,7 +162,7 @@ Keep the box in the shade and the slots open. The M402.1-5V is rated up to **+60
 2. **ACS712:** випаяйте його гвинтову клему. На її місце впаяйте два жорсткі мідні дроти (не тонші за 0,75 мм²) і заведіть їх у два довгі отвори. Три штирі йдуть униз
    у GND, OUT, 5V.
 3. Впаяйте SuperMini на штирях і блок живлення. Ще раз перевірте всі полярності.
-4. **Варистор 14D431K** (місце RV1) захищає від стрибків напруги. Контролер працює й без нього; можна впаяти пізніше.
+4. **[Варистор 14D431K](https://www.aliexpress.com/item/1005006584905486.html)** (місце RV1) захищає від стрибків напруги. Контролер працює й без нього; можна впаяти пізніше.
 
 ### 3. Дроти
 
